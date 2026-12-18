@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HD-Punkt-Werkzeug · design4real</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand-plum:#7B0A52; --brand-magenta:#C20E7E; --brand-pink:#E6128A; --brand-pink-soft:#E85BA8;
+  --ink-900:#15121E; --ink-850:#161226; --ink-700:#2A2238;
+  --text-strong:#3A3646; --text-body:#46414F; --text-muted:#5A5564;
+  --text-soft:#6A6577; --text-faint:#8B8794; --text-eyebrow-neutral:#A39EAE;
+  --surface-page:#fff; --surface-card:#FBFAFC; --surface-tint:#FAF7FB; --surface-pink:#FBEFF5;
+  --border-1:#EFEAF1; --border-2:#EEEAF1; --border-3:#E2DAE4; --border-hover:#E6D5E5;
+  --dark-bg:#15121E; --dark-surface:#1A1526; --dark-surface-2:#2A1F3A; --dark-border:#2B2738;
+  --dark-text:#C7C2D2; --dark-text-muted:#9A93A8; --dark-text-faint:#6F6880;
+  --grad-brand:linear-gradient(135deg,#C20E7E,#E6128A);
+  --grad-brand-deep:linear-gradient(135deg,#C20E7E,#7B0A52);
+  --grad-cta-dark:linear-gradient(125deg,#1A1526 0%,#2A1F3A 60%,#3A1130 100%);
+  --font-display:"Sora",system-ui,sans-serif; --font-body:"Manrope",system-ui,sans-serif;
+  --shadow-btn:0 4px 12px -5px rgba(194,14,126,.55);
+  --shadow-panel:0 1px 2px rgba(43,12,55,.04),0 10px 28px -22px rgba(43,12,55,.35);
+  --shadow-panel-aktiv:0 1px 2px rgba(43,12,55,.04),0 14px 32px -22px rgba(194,14,126,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font-body);color:var(--text-body);background:#F7F4F8;font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--font-display);color:var(--ink-850);margin:0}
+button{font-family:inherit}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12px}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+
+/* Kopfleiste */
+.topbar{position:sticky;top:0;z-index:50;height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--border-2)}
+.logo{font-family:var(--font-display);font-weight:800;font-size:16px;color:var(--ink-850);letter-spacing:-.02em}
+.logo b{color:var(--brand-magenta)}
+.appname{font-weight:700;font-size:13px;color:var(--text-soft);padding-left:14px;border-left:1px solid var(--border-3)}
+.scanchip{font-size:12px;font-weight:700;color:var(--brand-plum);background:var(--surface-pink);border:1px solid var(--border-hover);border-radius:999px;padding:3px 10px;display:none}
+.scanchip.an{display:inline-block}
+.topbar .rechts{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sprache{display:flex;background:var(--surface-card);border:1px solid var(--border-2);border-radius:999px;padding:2px}
+.sprache button{border:0;background:transparent;font-weight:800;font-size:11px;letter-spacing:.08em;color:var(--text-faint);padding:4px 9px;border-radius:999px;cursor:pointer}
+.sprache button.an{background:var(--brand-magenta);color:#fff}
+
+/* Buttons (Stil wie Website, kleiner) */
+.btn{display:inline-flex;align-items:center;gap:6px;font-weight:700;border-radius:999px;cursor:pointer;border:1.5px solid transparent;font-size:13px;padding:7px 16px;transition:transform .15s,box-shadow .15s,background .15s,border-color .15s,opacity .15s;white-space:nowrap;line-height:1.3}
+.btn:hover{transform:translateY(-1px)}
+.btn.prim{background:var(--brand-magenta);color:#fff;box-shadow:var(--shadow-btn)}
+.btn.sek{color:var(--ink-850);border-color:rgba(123,10,82,.25);background:#fff}
+.btn.sek:hover{border-color:rgba(123,10,82,.45)}
+.btn.weiss{background:#fff;color:var(--brand-plum)}
+.btn.klein{font-size:12px;padding:5px 12px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+
+/* Aufbau */
+.layout{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - 52px)}
+.side{background:#fff;border-right:1px solid var(--border-2);padding:16px 10px;position:sticky;top:52px;height:calc(100vh - 52px);display:flex;flex-direction:column}
+.side .lbl{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--text-eyebrow-neutral);padding:0 10px 8px}
+.navstep{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:8px 10px;border-radius:10px;cursor:pointer;color:var(--text-strong)}
+.navstep:hover{background:var(--surface-tint)}
+.navstep .k{flex:none;width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;background:var(--border-3)}
+.navstep .tx{flex:1;min-width:0}
+.navstep .tx b{display:block;font-size:13px;font-weight:700}
+.navstep .tx small{display:block;font-size:11px;font-weight:600;color:var(--text-faint)}
+.navstep.aktiv{background:var(--surface-pink)}
+.navstep.aktiv .k{background:var(--grad-brand)}
+.navstep.aktiv .tx b{color:var(--brand-plum)}
+.navstep.ok .k{background:var(--grad-brand-deep)}
+.navstep.zu{opacity:.6}
+.side .fuss{margin-top:auto;padding:10px;font-size:11px;color:var(--text-faint);line-height:1.5}
+main{padding:20px 24px 40px;max-width:1320px;width:100%}
+.titel{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.titel h1{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.titel p{margin:3px 0 0;font-size:12.5px;color:var(--text-soft);max-width:760px}
+
+/* Schritt-Panels */
+.schritt{background:#fff;border:1px solid var(--border-2);border-radius:14px;box-shadow:var(--shadow-panel);margin-bottom:12px;transition:box-shadow .2s,border-color .2s,opacity .2s;scroll-margin-top:66px}
+.schritt.aktiv{border-color:var(--border-hover);box-shadow:var(--shadow-panel-aktiv)}
+.schritt.zu{opacity:.6}
+.schritt.zu .rumpf{display:none}
+.skopf{display:flex;align-items:center;gap:12px;padding:12px 16px}
+.nr{flex:none;width:30px;height:30px;border-radius:9px;background:var(--grad-brand);display:flex;align-items:center;justify-content:center}
+.schritt.zu .nr{background:var(--border-3)}
+.schritt.ok .nr{background:var(--grad-brand-deep)}
+.nr svg{width:16px;height:16px}
+.skopf h3{font-size:14.5px;font-weight:600;letter-spacing:-.005em;line-height:1.3}
+.skopf p{margin:1px 0 0;font-size:12.5px;color:var(--text-soft);line-height:1.45}
+.skopf .status{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--surface-pink);color:var(--brand-magenta);white-space:nowrap}
+.schritt.ok .status{background:#F1ECF4;color:var(--brand-plum)}
+.schritt.zu .status{background:var(--surface-card);color:var(--text-faint)}
+.rumpf{padding:2px 16px 16px 58px}
+.zeile{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.feld{flex:1;min-width:260px;display:flex;align-items:center;background:var(--surface-card);border:1px solid var(--border-3);border-radius:10px;padding:0 4px 0 12px;transition:border-color .15s,box-shadow .15s}
+.feld:focus-within{border-color:var(--brand-pink-soft);box-shadow:0 0 0 3px rgba(232,91,168,.12)}
+.feld label{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap;margin-right:10px}
+.feld input{flex:1;border:0;background:transparent;font:500 13px var(--font-body);color:var(--ink-850);padding:8px 0;outline:none;min-width:0}
+.feld .btn{margin:3px 0}
+.feld.kurz{flex:none;min-width:0;width:170px}
+.hinweis{font-size:12.5px;line-height:1.5;color:var(--text-muted);background:var(--surface-tint);border:1px solid var(--border-1);border-left:3px solid var(--brand-pink-soft);border-radius:8px;padding:7px 11px;margin:2px 0 10px}
+.hinweis.warn{border-left-color:var(--brand-magenta);background:var(--surface-pink);color:var(--brand-plum)}
+.hinweis.gut{border-left-color:var(--brand-plum)}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 10px}
+.chip{font-size:12px;font-weight:700;color:var(--text-strong);background:var(--surface-card);border:1px solid var(--border-1);border-radius:999px;padding:3px 10px}
+.chip em{font-style:normal;color:var(--text-faint);font-weight:600;margin-right:5px}
+.chip.pink{background:var(--surface-pink);color:var(--brand-plum);border-color:var(--border-hover)}
+.balken{height:6px;border-radius:99px;background:var(--border-1);overflow:hidden;margin:4px 0 8px}
+.balken i{display:block;height:100%;width:0;background:var(--grad-brand);transition:width .4s}
+
+/* Grundriss */
+.karte{display:grid;grid-template-columns:1fr 280px;gap:14px}
+.leinwand{position:relative;border:1px solid var(--border-2);border-radius:12px;overflow:hidden;background:var(--surface-card);height:440px}
+.leinwand canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.leinwand .leg{position:absolute;left:10px;bottom:10px;display:flex;gap:12px;font-size:11px;font-weight:700;color:var(--text-soft);background:rgba(255,255,255,.88);backdrop-filter:blur(6px);padding:4px 10px;border-radius:999px}
+.leg span{display:inline-flex;align-items:center;gap:5px}
+.leg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.leg em,.chk em{font-style:normal}
+.leinwand .tip{position:absolute;pointer-events:none;background:var(--ink-850);color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;display:none;white-space:nowrap}
+.leinwand .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:4px}
+.leinwand .zoom button{width:28px;height:28px;border-radius:8px;border:1px solid var(--border-2);background:rgba(255,255,255,.92);font-weight:700;font-size:14px;color:var(--brand-plum);cursor:pointer}
+.seite{display:flex;flex-direction:column;gap:10px}
+.modul{border:1px solid #2E2A36;border-radius:12px;overflow:hidden;margin-top:12px;background:#fff}
+.modul:first-child{margin-top:0}
+.mkopf{display:flex;align-items:flex-start;gap:11px;background:#2E2A36;color:#fff;padding:9px 13px}
+.mkopf .mb{flex:none;width:22px;height:22px;border-radius:6px;background:var(--brand-magenta);color:#fff;font:800 12px var(--font-display);display:flex;align-items:center;justify-content:center;margin-top:1px}
+.mkopf h5{font:700 13px var(--font-display);color:#fff;margin:0}
+.mkopf p{font-size:12px;line-height:1.45;color:#C9C3D2;margin:2px 0 0}
+.mkopf p b{color:#fff}
+.mkopf .opt{margin-left:auto;flex:none;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#C9C3D2;border:1px solid #57505F;border-radius:999px;padding:2px 8px;margin-top:2px}
+.minhalt{padding:12px}
+.aufnahme{margin-bottom:10px}
+.frage{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--ink-850);margin:2px 0 8px}
+.nrk{flex:none;width:18px;height:18px;border-radius:50%;background:#2E2A36;color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.akarten{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.akarte{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--surface-card);border:1.5px solid var(--border-3);border-radius:10px;padding:9px 11px;cursor:pointer;font-family:inherit;color:var(--ink-850)}
+.akarte:hover{border-color:var(--brand-pink-soft)}
+.akarte.an{border-color:var(--brand-magenta);background:var(--surface-pink);box-shadow:0 0 0 2px rgba(194,14,126,.15)}
+.akarte .ic{display:flex;align-items:flex-end;gap:4px;height:30px;color:#2E2A36;margin-bottom:3px}
+.akarte.an .ic{color:var(--brand-magenta)}
+.akarte .ic svg{height:26px;width:auto}
+.akarte .ic svg.zusatz{height:16px}
+.akarte b{font-size:12.5px}
+.akarte small{font-size:11px;color:var(--text-muted);line-height:1.35}
+.aufnahme .klein{font-size:11.5px;color:var(--text-faint);margin:6px 0 10px}
+details.fein{display:inline-block;font-size:12px}
+details.fein summary{cursor:pointer;font-weight:700;color:var(--text-muted);padding:4px 6px}
+details.fein[open]>div{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.box .erkl{font-size:11.5px;line-height:1.45;color:var(--text-muted);margin:-2px 0 6px}
+.box{background:var(--surface-card);border:1px solid var(--border-1);border-radius:10px;padding:10px 12px}
+.box h4{font-size:12.5px;font-weight:600;margin:0 0 6px}
+.wahl dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:12.5px}
+.wahl dt{color:var(--text-faint);font-weight:600}
+.wahl dd{margin:0;font-weight:700;color:var(--ink-850);font-variant-numeric:tabular-nums}
+.liste{max-height:160px;overflow:auto;margin:0 -4px}
+.liste button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:transparent;font-weight:600;font-size:12.5px;color:var(--text-strong);padding:5px 8px;border-radius:7px;cursor:pointer}
+.liste button:hover,.liste button.an{background:var(--surface-pink);color:var(--brand-magenta)}
+.liste small{color:var(--text-faint);font-weight:600;font-size:11.5px}
+input[type=range]{width:100%;accent-color:var(--brand-magenta);margin:0}
+.zeitleiste{margin-top:8px}
+.zeitleiste .skala{display:flex;justify-content:space-between;font-size:11px;color:var(--text-faint);font-weight:600}
+.punkte table{width:100%;border-collapse:collapse;font-size:12px}
+.punkte td,.punkte th{padding:4px 6px;text-align:left;border-bottom:1px solid var(--border-1)}
+.punkte th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);font-weight:800}
+.punkte td{white-space:nowrap;font-weight:600;color:var(--text-strong);font-variant-numeric:tabular-nums}
+
+/* Bilder */
+.bilder{display:grid;grid-template-columns:repeat(4,minmax(0,200px));gap:10px}
+.bilder.viele{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+.bild{border:1px solid var(--border-1);border-radius:9px;overflow:hidden;background:var(--surface-card)}
+.bild .im{aspect-ratio:4/3;background:#EEE9F0 center/cover no-repeat}
+.bild div.t{padding:5px 8px;font-size:11.5px;font-weight:700;color:var(--text-strong)}
+.bild div.t small{display:block;color:var(--text-faint);font-weight:600}
+
+/* Ergebnis */
+.band{background:var(--grad-cta-dark);border-radius:12px;padding:18px 20px;color:var(--dark-text);margin-top:4px;position:relative;overflow:hidden;font-size:12.5px}
+.band .eb{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand-pink-soft);margin-bottom:4px}
+.band h3{color:#fff;font-size:15px;font-weight:600;margin-bottom:4px}
+.band p{color:var(--dark-text);margin:0 0 10px}
+.band .codezeile{background:rgba(0,0,0,.28);border:1px solid var(--dark-border);border-radius:8px;padding:8px 10px;color:#fff;overflow:auto;white-space:nowrap;margin-bottom:10px}
+.band ol{margin:0;padding-left:18px;line-height:1.7}
+.band ol b{color:#fff}
+.band .ring{position:absolute;right:-60px;top:-80px;width:200px;height:200px;border-radius:50%;border:1px solid rgba(255,255,255,.1);animation:spinSlow 40s linear infinite}
+
+/* Hilfe-Seitenleiste */
+.schleier{position:fixed;inset:0;background:rgba(21,18,30,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:80}
+.hilfe{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:92vw;background:#fff;border-left:1px solid var(--border-2);box-shadow:-20px 0 50px -30px rgba(43,12,55,.5);transform:translateX(100%);transition:transform .25s;z-index:81;display:flex;flex-direction:column}
+body.hilfe-an .schleier{opacity:1;pointer-events:auto}
+body.hilfe-an .hilfe{transform:none}
+.hilfe .hk{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--border-2)}
+.hilfe .hk h3{font-size:14.5px;font-weight:600}
+.hilfe .inhalt{padding:12px 16px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+details.faq{background:#fff;border:1px solid var(--border-2);border-radius:10px;overflow:hidden}
+details.faq>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:10px 12px;font-family:var(--font-display);font-weight:600;font-size:13px;color:var(--ink-850)}
+details.faq>summary::-webkit-details-marker{display:none}
+.faq-icon{flex:none;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--surface-pink);color:var(--brand-magenta);transition:transform .2s,background .2s,color .2s}
+details.faq p{margin:0;padding:0 12px 12px;font-size:12.5px;line-height:1.55;color:var(--text-muted)}
+details.faq[open]{border-color:var(--border-hover)}
+details.faq[open] .faq-icon{transform:rotate(45deg);background:var(--brand-magenta);color:#fff}
+.hilfe .tests{margin-top:6px;font-size:12px;color:var(--text-soft);background:var(--surface-tint);border-radius:10px;padding:10px 12px}
+.hilfe .tests b{color:var(--brand-plum)}
+
+/* Rundblick oben/unten + Vergleich */
+.rundblick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.rb.vgl .im{aspect-ratio:16/10}
+.videoleiste{margin-top:8px;background:var(--surface-card);border:1px solid var(--border-1);border-radius:10px;padding:8px 10px}
+.videoleiste .vz{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.videoleiste .vz input{flex:1}
+.videoleiste .vk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.videoleiste select{font:600 12px var(--font-body);border:1px solid var(--border-3);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink-850)}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--text-strong);cursor:pointer}
+.chk input{accent-color:var(--brand-magenta)}
+.treffer{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.treffer button{border:1px solid var(--border-2);background:#fff;border-radius:9px;padding:0;overflow:hidden;cursor:pointer;text-align:left;font-family:inherit}
+.treffer button:hover{border-color:var(--brand-pink-soft)}
+.treffer button.an{border-color:var(--brand-magenta);box-shadow:0 0 0 2px rgba(194,14,126,.2)}
+.treffer img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#1A1526}
+.treffer.ring{grid-template-columns:repeat(2,1fr)}
+.treffer.ring img{aspect-ratio:6/1}
+.treffer span{display:block;padding:4px 7px;font-size:11px;font-weight:700;color:var(--text-strong)}
+.treffer small{display:block;color:var(--text-faint);font-weight:600}
+.ausvideo{background:var(--surface-tint);border:1px solid var(--border-1);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.ausvideo h4{font-size:12.5px;font-weight:600;margin:0 0 6px}
+.ausvideo .reihe{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px;font-size:12px}
+.ausvideo label{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint)}
+.ausvideo input[type=number]{width:74px}
+.ausvideo input,.ausvideo select{font:600 12px var(--font-body);border:1px solid var(--border-3);border-radius:8px;padding:4px 6px;background:#fff;color:var(--ink-850)}
+.ausvideo input.lang{flex:1;min-width:220px}
+.minhalt.ausvideo{border:0;border-radius:0;margin:0;background:#fff;padding:12px}
+.pano{position:relative;aspect-ratio:16/10;background:#1A1526;cursor:grab;overflow:hidden;touch-action:none}
+.pano.zieht{cursor:grabbing}
+.pano canvas{display:block;width:100%;height:100%}
+.pano:fullscreen{aspect-ratio:auto}
+.pano-info{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;color:#fff;background:rgba(21,18,30,.55);padding:3px 9px;border-radius:999px;pointer-events:none}
+.pano-info:empty{display:none}
+.pano-knoepfe{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}
+.pano-knoepfe button{border:0;background:rgba(255,255,255,.9);color:var(--brand-plum);font:700 11px var(--font-body);padding:4px 9px;border-radius:999px;cursor:pointer}
+.pano-knoepfe button:hover{background:#fff;color:var(--brand-magenta)}
+.vgl .pano{aspect-ratio:1}
+.rb{border:1px solid var(--border-1);border-radius:10px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.rb .im{aspect-ratio:1;background:#1A1526 center/cover no-repeat;cursor:zoom-in;position:relative;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--dark-text-muted);font-size:12px;padding:0 18px}
+.rb .im.laedt::after{content:"";position:absolute;inset:0;background:rgba(21,18,30,.35)}
+.rb .t{padding:6px 10px;font-size:12px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.rb .t b{color:var(--ink-850)}
+.rb .t small{color:var(--text-faint);font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb.haupt{border-color:var(--brand-pink-soft);box-shadow:0 0 0 2px rgba(232,91,168,.15)}
+.rb.haupt .t b{color:var(--brand-magenta)}
+.vgl .vglzeile{display:flex;gap:4px;padding:0 8px 8px;align-items:center}
+.vgl .vglzeile input{flex:1;min-width:0;border:1px solid var(--border-3);border-radius:8px;background:var(--surface-card);font:500 11.5px var(--font-body);padding:5px 8px;color:var(--ink-850);outline:none}
+.vgl .vglzeile .btn{padding:4px 9px;font-size:11.5px}
+.vgl input[type=range]{width:auto;margin:0 10px 10px}
+/* Kamerabilder des Scanners */
+.kameras{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.kameras .platz{grid-column:1/-1;font-size:12px;color:var(--text-faint);background:var(--surface-card);border:1px dashed var(--border-3);border-radius:9px;padding:14px;text-align:center}
+.kam{border:1px solid var(--border-1);border-radius:9px;overflow:hidden;background:#fff;cursor:zoom-in;transition:border-color .15s}
+.kam:hover{border-color:var(--brand-pink-soft)}
+.kam .im{aspect-ratio:4/3;background:#1A1526 center/contain no-repeat}
+.kam .t{padding:4px 8px;font-size:11px;font-weight:700;color:var(--text-strong);display:flex;justify-content:space-between;gap:6px}
+.kam .t small{color:var(--text-faint);font-weight:600}
+.kam.fern{opacity:.55}
+.kam.fern .t small{color:var(--brand-magenta)}
+.kam.leer{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--text-faint);cursor:default;background:var(--surface-card);min-height:90px}
+.tip .tb{display:flex;gap:4px;margin-top:5px}
+.tip .tb img{width:104px;height:78px;object-fit:contain;background:#000;border-radius:4px}
+#gross{position:fixed;inset:0;background:rgba(21,18,30,.88);display:none;align-items:center;justify-content:center;z-index:95;cursor:zoom-out}
+#gross.an{display:flex}
+#gross img{max-width:92vw;max-height:86vh;border-radius:10px}
+#gross .cap{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);background:var(--ink-850);color:#fff;font-weight:700;font-size:12.5px;padding:9px 14px;border-radius:10px;box-shadow:0 16px 30px -18px rgba(0,0,0,.5);opacity:0;transition:opacity .2s,transform .2s;z-index:99;max-width:min(680px,90vw)}
+.toast.an{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.fehler{background:var(--brand-plum)}
+@media (max-width:1100px){.karte{grid-template-columns:1fr}}
+@media (max-width:860px){.layout{grid-template-columns:1fr}.side{display:none}.rumpf{padding:2px 14px 14px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">design<b>4</b>real</div>
+  <div class="appname" data-en="HD Point Tool">HD-Punkt-Werkzeug</div>
+  <span class="scanchip" id="scanChip"></span>
+  <div class="rechts">
+    <button class="btn sek klein" onclick="hilfe(true)" data-en="Help">Hilfe</button>
+    <div class="sprache"><button data-l="de" onclick="sprache('de')">DE</button><button data-l="en" onclick="sprache('en')">EN</button></div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="side">
+    <div class="lbl" data-en="Steps">Schritte</div>
+    <button class="navstep" id="nav1" onclick="gehe(1)"><span class="k">1</span><span class="tx"><b data-en="Raw data">Rohdaten</b><small id="nst1"></small></span></button>
+    <button class="navstep" id="nav2" onclick="gehe(2)"><span class="k">2</span><span class="tx"><b data-en="Spot">Stelle</b><small id="nst2"></small></span></button>
+    <button class="navstep" id="nav3" onclick="gehe(3)"><span class="k">3</span><span class="tx"><b data-en="Point photos">Punktfotos</b><small id="nst3"></small></span></button>
+    <button class="navstep" id="nav4" onclick="gehe(4)"><span class="k">4</span><span class="tx"><b data-en="HD images">HD-Bilder</b><small id="nst4"></small></span></button>
+    <button class="navstep" id="nav5" onclick="gehe(5)"><span class="k">5</span><span class="tx"><b data-en="Write">Eintragen</b><small id="nst5"></small></span></button>
+    <div class="fuss" data-en="Runs locally. No data leaves this computer. Originals are never changed.">Läuft lokal. Keine Daten verlassen den Rechner. Originale werden nie verändert.</div>
+  </aside>
+
+  <main>
+    <div class="titel">
+      <div>
+        <h1 data-en="New HD point">Neuer HD-Punkt</h1>
+        <p data-en="Attach external images such as drone photos to a scan: pick a spot on the scan path, assign the images, write the point into a working copy. LCC Studio then processes the images like genuine HD photos.">Fremdbilder wie Drohnenfotos an einen Scan hängen: Stelle im Laufweg wählen, Bilder zuordnen, Punkt in eine Arbeitskopie schreiben. LCC Studio rechnet die Bilder dann wie echte HD-Fotos mit ein.</p>
+      </div>
+    </div>
+    <!-- 1 -->
+    <div class="schritt aktiv" id="s1">
+      <div class="skopf">
+        <div class="nr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <div><h3 data-en="Raw data and working copy">Rohdaten und Arbeitskopie</h3><p data-en='Select the scan folder (it contains <span class="mono">project_data</span>). If it is an original, the tool first creates a copy.'>Scan-Ordner wählen (enthält <span class="mono">project_data</span>). Ist es ein Original, legt das Werkzeug zuerst eine Kopie an.</p></div>
+        <span class="status" id="st1">Offen</span>
+      </div>
+      <div class="rumpf">
+        <div class="zeile">
+          <div class="feld"><label>Scan</label><input id="scanPfad" placeholder="z. B. E:\default_2026-11-26-111911" data-en-ph="e.g. E:\default_2026-11-26-111911"><button class="btn sek klein" onclick="waehle('scanPfad',T('Scan-Ordner wählen','Select scan folder'))" data-en="Browse">Durchsuchen</button></div>
+          <button class="btn prim" onclick="scanLaden()" data-en="Load">Laden</button>
+        </div>
+        <div id="scanInfo"></div>
+        <div id="kopieBox" style="display:none">
+          <div class="hinweis warn" data-en="This folder is an original. Please create a working copy; the complete folder will be copied.">Dieser Ordner ist ein Original. Bitte eine Arbeitskopie anlegen; dafür wird der komplette Ordner kopiert.</div>
+          <div class="zeile">
+            <div class="feld"><label data-en="Copy to">Kopie nach</label><input id="kopieZiel" placeholder="z. B. E:\hd-punkte\testkopien\W3" data-en-ph="e.g. E:\hd-punkte\testkopien\W3"><button class="btn sek klein" onclick="waehle('kopieZiel',T('Zielordner für die Arbeitskopie','Target folder for the working copy'))" data-en="Browse">Durchsuchen</button></div>
+            <button class="btn prim" id="kopieBtn" onclick="kopieStarten()" data-en="Create copy">Kopie anlegen</button>
+          </div>
+          <div id="kopieFortschritt" style="display:none"><div class="balken"><i id="kopieBalken"></i></div><div class="meta"><span class="chip" id="kopieText"></span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="schritt zu" id="s2">
+      <div class="skopf">
+        <div class="nr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+        <div><h3 data-en="Pick a spot on the scan path">Stelle im Laufweg wählen</h3><p data-en="The HD point is the anchor for the external images: it takes the scanner's position at one moment of the scan. Choose the moment when the scanner was where the external images start, e.g. where the drone took off.">Der HD-Punkt ist der Anker für die Fremdbilder: Er bekommt die Lage des Scanners zu einem Zeitpunkt des Scans. Gewählt wird der Moment, in dem der Scanner dort war, wo die Fremdbilder beginnen, z. B. wo die Drohne gestartet ist.</p></div>
+        <span class="status" id="st2">Gesperrt</span>
+      </div>
+      <div class="rumpf">
+        <div class="modul">
+        <div class="mkopf"><span class="mb">A</span><div><h5 data-en="Scanner images">Scannerbilder</h5><p data-en="The images the scanner took while walking. They are in the developer data of an LCC run of this scan and show what the scanner saw at every spot.">Die Bilder, die der Scanner beim Laufen aufgenommen hat. Sie liegen in den Developer-Daten eines LCC-Laufs dieses Scans und zeigen, was der Scanner an jeder Stelle gesehen hat.</p></div></div>
+        <div class="minhalt">
+        <div class="zeile">
+          <div class="feld"><label data-en="Scanner images">Scannerbilder</label><input id="devOrdner" placeholder="…\output\developer_data\raw\images\map_0 eines LCC-Laufs dieses Scans" data-en-ph="…\output\developer_data\raw\images\map_0 of an LCC run of this scan"><button class="btn sek klein" onclick="waehle('devOrdner',T('Ordner mit Scannerbildern','Folder with scanner images'))" data-en="Browse">Durchsuchen</button></div>
+          <button class="btn sek" onclick="devSuchen(false)" data-en="Find automatically">Automatisch finden</button>
+          <button class="btn prim" onclick="devLaden()" data-en="Load">Laden</button>
+        </div>
+        <div id="devInfo"></div>
+        </div></div>
+        <div class="modul">
+        <div class="mkopf"><span class="mb">B</span><div><h5 data-en="Select additional HD spot on scanning path">Zusätzliche HD-Stelle im Laufweg wählen</h5><p data-en="Choose the moment on the map or with the time slider. Below you see what the four scanner cameras saw there.">Auf der Karte oder mit dem Zeitregler den Moment wählen. Unten siehst du, was die vier Scannerkameras dort gesehen haben.</p></div></div>
+        <div class="minhalt">
+        <div class="karte">
+          <div>
+            <div class="leinwand" id="leinwand">
+              <canvas id="cv"></canvas>
+              <div class="tip" id="tip"></div>
+              <div class="zoom"><button onclick="zoom(1.3)">+</button><button onclick="zoom(1/1.3)">−</button><button onclick="ansichtReset()">⤢</button></div>
+              <div class="leg"><span><i style="background:linear-gradient(90deg,#7B0A52,#E6128A)"></i><em data-en="Scan path (time)">Laufweg (Zeit)</em></span><span><i style="border:2px solid #7B0A52;background:#fff"></i><em data-en="Standstill (scanner stood still)">Stillstand (Scanner stand still)</em></span><span><i style="background:#15121E"></i><em data-en="Existing point">vorhandener Punkt</em></span></div>
+            </div>
+            <div class="zeitleiste">
+              <input type="range" id="zeit" min="0" max="1000" value="0" oninput="zeitWahl(this.value)">
+              <div class="skala"><span data-en="Scan start">Scanstart</span><span id="zeitMitte"></span><span id="zeitEnde"></span></div>
+            </div>
+            <div class="kameras" id="kameras"></div>
+          </div>
+          <div class="seite">
+            <div class="box wahl"><h4 data-en="Selected spot">Gewählte Stelle</h4>
+              <dl><dt data-en="Time">Zeit</dt><dd id="wZeit">–</dd><dt>Position</dt><dd id="wPos">–</dd><dt data-en="Height">Höhe</dt><dd id="wHoehe">–</dd><dt data-en="Speed">Tempo</dt><dd id="wTempo">–</dd><dt data-en="Pose row">Posen-Zeile</dt><dd id="wZeile">–</dd></dl>
+            </div>
+            <div class="box"><h4 data-en="Standstill spots">Stillstand-Stellen</h4><p class="erkl" data-en="Moments when the scanner stood almost still for at least 2 seconds (under 6 cm/s). Position and images are steadiest there, so they make good anchors, e.g. where you paused next to the drone's take-off spot.">Momente, in denen der Scanner mindestens 2 Sekunden fast stand (unter 6 cm/s). Dort sind Lage und Bilder am ruhigsten, also gute Anker, z. B. wo du neben dem Startplatz der Drohne kurz stehen geblieben bist.</p><div class="liste" id="stillListe"></div></div>
+            <div class="box punkte"><h4 data-en="Points in this copy">Punkte in dieser Kopie</h4><div id="punktListe"></div></div>
+          </div>
+        </div>
+        </div></div>
+        <div class="modul" id="modulC" style="display:none">
+        <div class="mkopf"><span class="mb">C</span><div><h5 data-en="Scanner with additional 360° footage">Scanner mit zusätzlichem 360°-Material</h5><p data-en="Helps to find the anchor. Left: the scanner's all-round view at the chosen spot; right: the 360° video. &lt;b&gt;Only the anchor is searched:&lt;/b&gt; the video position where camera and scanner were in the same place, e.g. the drone just before take-off. What the drone records afterwards, also looking down from above, is not compared; LCC chains those images to the anchor itself.">Hilft, den Anker zu finden. Links der Rundumblick des Scanners an der gewählten Stelle, rechts das 360°-Video. <b>Gesucht wird nur der Anker:</b> die Videostelle, an der Kamera und Scanner am selben Ort waren, z. B. die Drohne kurz vor dem Start. Was die Drohne danach aufnimmt, auch von oben nach unten, wird nicht verglichen; diese Bilder verkettet LCC selbst mit dem Anker.</p></div><span class="opt" data-en="optional">optional</span></div>
+        <div class="minhalt">
+                <div class="aufnahme">
+                  <div class="frage"><span class="nrk">1</span><span data-en="What did you film with?">Womit hast du gefilmt?</span></div>
+                  <div class="akarten"><button class="akarte" data-art="drohne_innen" onclick="aufnahmeArt('drohne_innen')"><span class="ic"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="7" ry="2"/><ellipse cx="39" cy="7" rx="7" ry="2"/><path d="M9 9l9 7M39 9l-9 7"/><rect x="17" y="14" width="14" height="7" rx="3"/><circle cx="24" cy="24" r="3.2"/></svg><svg class="zusatz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></span><b data-en="360° drone, indoors">360°-Drohne, innen</b><small data-en="e.g. Antigravity A1, take-off inside a building">z. B. Antigravity A1, Start im Gebäude</small></button><button class="akarte" data-art="drohne_aussen" onclick="aufnahmeArt('drohne_aussen')"><span class="ic"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="7" ry="2"/><ellipse cx="39" cy="7" rx="7" ry="2"/><path d="M9 9l9 7M39 9l-9 7"/><rect x="17" y="14" width="14" height="7" rx="3"/><circle cx="24" cy="24" r="3.2"/></svg><svg class="zusatz" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></span><b data-en="360° drone, outdoors">360°-Drohne, außen</b><small data-en="e.g. Antigravity A1, take-off outdoors">z. B. Antigravity A1, Start im Freien</small></button><button class="akarte" data-art="hand" onclick="aufnahmeArt('hand')"><span class="ic"><svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="2" width="10" height="13" rx="3"/><circle cx="24" cy="6.5" r="2"/><path d="M24 15v15"/><path d="M19 24c-2 0-3 1-3 3v3"/></svg></span><b data-en="360° camera in hand">360°-Kamera in der Hand</b><small data-en="e.g. Insta360 X series, handheld or on a pole">z. B. Insta360 X-Serie, gehalten oder am Stab</small></button></div>
+                  <p class="klein" data-en="Only 360° videos work here. Videos from regular drones (e.g. DJI) do not.">Hier gehen nur 360°-Videos. Videos normaler Drohnen (z. B. DJI) gehen nicht.</p>
+                  <div class="frage"><span class="nrk">2</span><span data-en="Load the video, then move to the moment the camera was at the anchor">Video laden, dann die Stelle suchen, an der die Kamera beim Anker war</span></div>
+                </div>
+            <div class="rundblick" id="rundBox" style="display:none">
+              <div class="rb haupt">
+                <div class="pano" id="panoScan">
+                  <canvas></canvas>
+                  <div class="pano-info" id="panoInfo"></div>
+                  <div class="pano-knoepfe">
+                    <button onclick="PS.blick(0,0)" data-en="Forward">Vorn</button><button onclick="PS.blick(PS.yaw,80)" data-en="Up">Oben</button><button onclick="PS.blick(PS.yaw,-80)" data-en="Down">Unten</button><button onclick="PS.blick(PS.yaw+180,PS.pitch)" data-en="Turn">Umdrehen</button><button onclick="panoVoll('panoScan')" title="Vollbild">⤢</button>
+                  </div>
+                </div>
+                <div class="t"><b data-en="360° view of the scanner">360°-Blick des Scanners</b><small data-en="drag to look around · wheel to zoom">ziehen zum Umsehen · Mausrad zoomt</small></div>
+              </div>
+              <div class="rb vgl">
+                <div class="pano" id="panoVgl" style="display:none">
+                  <canvas></canvas>
+                  <div class="pano-info" id="panoVglInfo"></div>
+                  <div class="pano-knoepfe"><button onclick="PV.blick(0,0)" data-en="Forward">Vorn</button><button onclick="PV.blick(PV.yaw,80)" data-en="Up">Oben</button><button onclick="PV.blick(PV.yaw,-80)" data-en="Down">Unten</button><button onclick="PV.blick(PV.yaw+180,PV.pitch)" data-en="Turn">Umdrehen</button><button onclick="panoVoll('panoVgl')" title="Vollbild">⤢</button></div>
+                </div>
+                <div class="im" id="vglBild" onclick="vglGross()"><span data-en="Comparison: the 360° video (e.g. Insta360 .insv) or a folder with images">Vergleich: das 360°-Video (z. B. Insta360 .insv) oder ein Bilderordner</span></div>
+                <div class="t"><b data-en="Comparison">Vergleich</b><small id="vglName"></small></div>
+                <div class="vglzeile"><input id="vglOrdner" placeholder="360°-Video (.insv/.mp4) oder Bilderordner" data-en-ph="360° video (.insv/.mp4) or image folder"><button class="btn sek klein" onclick="waehle('vglOrdner',T('360°-Video wählen','Choose 360° video'),'video').then(()=>vglLaden(true))" data-en="Video …">Video …</button><button class="btn sek klein" onclick="waehle('vglOrdner',T('Ordner mit Vergleichsbildern','Folder with comparison images')).then(()=>vglLaden(true))" data-en="Folder …">Ordner …</button><button class="btn prim klein" onclick="vglLaden()" data-en="Load">Laden</button></div>
+                <input type="range" id="vglRegler" min="0" max="0" value="0" oninput="vglZeigen(+this.value)" style="display:none">
+              </div>
+            </div>
+            <div class="videoleiste" id="videoLeiste" style="display:none">
+              <div class="vz"><span id="vZeit">0:00</span><input type="range" id="vRegler" min="0" max="100" step="0.1" value="0" oninput="vZeitWahl(+this.value)"><span id="vDauer"></span></div>
+              <div class="vk">
+                <button class="btn sek klein" onclick="vSchritt(-5)">−5 s</button><button class="btn sek klein" onclick="vSchritt(-1)">−1 s</button><button class="btn sek klein" onclick="vSchritt(1)">+1 s</button><button class="btn sek klein" onclick="vSchritt(5)">+5 s</button>
+                <label class="chk"><input type="checkbox" id="vKoppeln" onchange="vKoppeln()"><em data-en="Turn both views together">Beide Blicke gemeinsam drehen</em></label>
+                <details class="fein"><summary data-en="Fine settings">Feineinstellung</summary><div>
+                <select id="vAnordnung" onchange="vNeu()"><option value="oben_unten" data-en="Lenses up/down (drone)">Objektive oben/unten (Drohne)</option><option value="vorn_hinten" data-en="Lenses front/back (handheld)">Objektive vorn/hinten (in der Hand)</option></select>
+                <select id="vModus" onchange="S.treffer=null;renderTreffer();merken()"><option value="ring" data-en="compare: horizontal all around">vergleichen: waagerecht ringsum</option><option value="decke" data-en="compare: ceiling (straight up)">vergleichen: Decke (senkrecht oben)</option></select>
+                </div></details>
+                <button class="btn prim klein" style="margin-left:auto" onclick="stelleSuchen()" data-en="Find matching spot">Passende Stelle suchen</button>
+              </div>
+              <div class="hinweis" style="margin:8px 0 0" data-en="&lt;b&gt;Find matching spot&lt;/b&gt; finds the moment in the scan that matches the &lt;b&gt;current video position&lt;/b&gt;. Where you look in the views does not matter. Works best when the camera stands still and upright.">
+                <b>Passende Stelle suchen</b> findet den Moment im Scan, der zur <b>aktuellen Videostelle</b> passt. Wohin du in den Ansichten schaust, ist egal. Klappt am besten, wenn die Kamera ruhig und gerade steht.
+              </div>
+              <div id="suchErgebnis"></div>
+            </div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- 3 -->
+    <div class="schritt zu" id="s3">
+      <div class="skopf">
+        <div class="nr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+        <div><h3 data-en="Point photos">Punktfotos</h3><p data-en="Every HD point needs four photos from the scanner cameras (camera_0 to 3). LCC only lists the point if they exist. Best are the real scanner images from the developer data of an LCC run of this scan.">Zu jedem HD-Punkt gehören vier Fotos der Scannerkameras (camera_0 bis 3). LCC zeigt den Punkt nur an, wenn sie da sind. Am besten die echten Scannerbilder aus den Developer-Daten eines LCC-Laufs dieses Scans.</p></div>
+        <span class="status" id="st3">Gesperrt</span>
+      </div>
+      <div class="rumpf">
+        <div id="fotoKurz"></div>
+        <div id="fotoDetails">
+        <div class="zeile">
+          <div class="feld"><label data-en="Image source">Bildquelle</label><input id="fotoQuelle" placeholder="…\developer_data\raw\images\map_0  oder Ordner mit camera_0..3" data-en-ph="…\developer_data\raw\images\map_0  or a folder with camera_0..3"><button class="btn sek klein" onclick="waehle('fotoQuelle',T('Ordner mit Scannerbildern','Folder with scanner images'))" data-en="Browse">Durchsuchen</button></div>
+          <button class="btn prim" onclick="fotosSuchen()" data-en="Find images">Bilder suchen</button>
+        </div>
+        <div id="fotoHinweis"></div>
+        <div class="bilder" id="fotoGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="schritt zu" id="s4">
+      <div class="skopf">
+        <div class="nr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.5"/></svg></div>
+        <div><h3 data-en="HD images">HD-Bilder</h3><p data-en="The folder with the external images LCC should attach to this point (at least about 20, at most 1000). If the EXIF data lacks a focal length, the tool writes it into a copy of the folder.">Der Ordner mit den Fremdbildern, die LCC an diesen Punkt hängen soll (mindestens etwa 20, höchstens 1000). Ohne Brennweite in den EXIF-Daten trägt das Werkzeug sie in eine Kopie des Ordners ein.</p></div>
+        <span class="status" id="st4">Gesperrt</span>
+      </div>
+      <div class="rumpf">
+        <div class="modul" id="ausVideo" style="display:none">
+        <div class="mkopf"><span class="mb">A</span><div><h5 data-en="Cut HD images from the 360° video">HD-Bilder aus dem 360°-Video schneiden</h5><p data-en="Cuts flat images in the chosen directions from the video in module 2C, with the focal length in the EXIF data. Start the range at the anchor and let it run without gaps to the views you need, so LCC can chain the images.">Schneidet aus dem Video in Modul 2C flache Bilder in die gewählten Richtungen, mit Brennweite in den EXIF-Daten. Den Abschnitt am besten beim Anker beginnen und ohne Lücke bis zu den gewünschten Blicken laufen lassen, damit LCC die Bilder verketten kann.</p></div><span class="opt" data-en="only with video">nur mit Video</span></div>
+        <div class="minhalt ausvideo">
+          <div class="reihe">
+            <label data-en="From">Von</label><input type="number" id="avVon" step="0.5" min="0"> s <button class="btn sek klein" onclick="$('avVon').value=S.vZeit.toFixed(1);avSchaetzen()" data-en="= video position">= Videostelle</button>
+            <label data-en="To">Bis</label><input type="number" id="avBis" step="0.5" min="0"> s <button class="btn sek klein" onclick="$('avBis').value=S.vZeit.toFixed(1);avSchaetzen()" data-en="= video position">= Videostelle</button>
+            <label data-en="Every">Alle</label><input type="number" id="avAbst" step="0.1" min="0.1" value="0.5" oninput="avSchaetzen()"> s
+          </div>
+          <div class="reihe">
+            <label data-en="Directions">Richtungen</label>
+            <select id="avRicht" onchange="avSchaetzen()">
+              <option value="oben" data-en="Straight up (ceiling)">Senkrecht nach oben (Decke)</option>
+              <option value="oben_ring" data-en="Up + ring at 50° (vault, upper walls)">Oben + Kranz bei 50° (Gewölbe, obere Wände)</option>
+              <option value="waende" data-en="Walls (15° and 50°)">Wände (15° und 50°)</option>
+              <option value="unten_schraeg" data-en="Down at 45° (tops of objects, with surroundings)">Schräg nach unten, 45° (Oberseiten mit Umgebung)</option>
+              <option value="unten" data-en="Straight down">Senkrecht nach unten</option>
+              <option value="unten_alles" data-en="Down: straight + 45° ring">Nach unten: senkrecht + Kranz bei 45°</option>
+              <option value="rundum" data-en="All around (up, sides, down)">Rundum (oben, Seiten, unten)</option>
+            </select>
+            <label data-en="Field of view">Bildwinkel</label>
+            <select id="avFov"><option value="90">90°</option><option value="100">100°</option><option value="75">75°</option></select>
+            <span id="avAnzahl" class="chip"></span>
+          </div>
+          <div class="hinweis" id="avEmpf" style="display:none;margin:0 0 8px"></div>
+          <div class="reihe">
+            <label data-en="Save to">Speichern in</label><input class="lang" id="avZiel" placeholder="Ordner (leer = neben dem Video)" data-en-ph="Folder (empty = next to the video)">
+            <button class="btn sek klein" onclick="waehle('avZiel',T('Zielordner','Target folder'))" data-en="Browse">Durchsuchen</button>
+            <button class="btn prim klein" id="avStart" onclick="avStarten()" data-en="Create">Erzeugen</button>
+          </div>
+          <div id="avFortschritt" style="display:none"><div class="balken"><i id="avBalken"></i></div><div class="hinweis" id="avText" style="margin:0"></div></div>
+        </div></div>
+        <div class="modul" id="modulHd">
+        <div class="mkopf"><span class="mb">B</span><div><h5 data-en="Check the HD folder">HD-Ordner prüfen</h5><p data-en="The folder with the images for the point: just created in 4A or your own photos. The tool checks count, format and focal length.">Der Ordner mit den Bildern, die an den Punkt sollen: eben in 4A erzeugt oder eigene Fotos. Das Werkzeug prüft Anzahl, Format und Brennweite.</p></div></div>
+        <div class="minhalt">
+        <div class="zeile">
+          <div class="feld"><label data-en="HD folder">HD-Ordner</label><input id="hdOrdner" placeholder="Ordner mit JPG-Bildern" data-en-ph="Folder with JPG images"><button class="btn sek klein" onclick="waehle('hdOrdner',T('Ordner mit HD-Bildern','Folder with HD images'))" data-en="Browse">Durchsuchen</button></div>
+          <button class="btn prim" onclick="hdLaden()" data-en="Check">Prüfen</button>
+        </div>
+        <div id="hdInfo"></div>
+        <div id="exifBox" style="display:none">
+          <div class="zeile">
+            <div class="feld kurz"><label data-en="Field of view">Blickwinkel</label><input id="hfov" type="number" step="0.1" placeholder="Grad" data-en-ph="degrees" oninput="hfovZuF35()"></div>
+            <div class="feld kurz"><label data-en="35 mm focal">KB-Brennw.</label><input id="f35" type="number" step="0.1" placeholder="mm" oninput="pruefeBereit()"></div>
+            <label class="chk" style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--text-strong)"><input type="checkbox" id="exifSchreiben" onchange="pruefeBereit()" style="accent-color:var(--brand-magenta);width:18px;height:18px"><em data-en="Write focal length into a copy of the folder">Brennweite in Kopie des Ordners schreiben</em></label>
+          </div>
+        </div>
+        <div class="bilder viele" id="hdGrid"></div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="schritt zu" id="s5">
+      <div class="skopf">
+        <div class="nr"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <div><h3 data-en="Write point">Eintragen</h3><p data-en='Writes the line into <span class="mono">control_points.csv</span> and creates the photo folder. The previous CSV is kept next to it as a backup.'>Schreibt die Zeile in <span class="mono">control_points.csv</span> und legt den Fotoordner an. Die bisherige CSV bleibt als Sicherung daneben liegen.</p></div>
+        <span class="status" id="st5">Gesperrt</span>
+      </div>
+      <div class="rumpf">
+        <div class="meta" id="zusammenfassung"></div>
+        <div class="zeile"><button class="btn prim" id="schreibBtn" onclick="schreiben()" disabled data-en="Write HD point">HD-Punkt eintragen</button><span id="bereitText" style="font-size:14px;color:var(--text-soft);font-weight:600"></span></div>
+        <div id="ergebnis"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="schleier" onclick="hilfe(false)"></div>
+<aside class="hilfe" id="hilfe">
+  <div class="hk"><h3 data-en="Help">Hilfe</h3><button class="btn sek klein" onclick="hilfe(false)" data-en="Close">Schließen</button></div>
+  <div class="inhalt">
+      <details class="faq" open><summary><span class="faq-q" data-en="How does LCC Studio recognise an HD point?">Wie erkennt LCC Studio einen HD-Punkt?</span><span class="faq-icon">+</span></summary>
+        <p data-en='By the name <span class="mono">HDE_n</span> in <span class="mono">project_data/control_points.csv</span> and the matching photo folder <span class="mono">photo/&amp;lt;id&amp;gt;_HDE_n</span> with four camera images. The pose of the point is the scanner pose from <span class="mono">poses.csv</span> about 0.5 seconds before its timestamp. This is exactly what the tool writes.'>Am Namen <span class="mono">HDE_n</span> in <span class="mono">project_data/control_points.csv</span> und am passenden Fotoordner <span class="mono">photo/&lt;id&gt;_HDE_n</span> mit vier Kamerabildern. Die Lage des Punkts ist die Scannerlage aus <span class="mono">poses.csv</span> etwa 0,5 Sekunden vor seinem Zeitstempel. Genau so schreibt es das Werkzeug.</p></details>
+      <details class="faq"><summary><span class="faq-q" data-en="Which spot is suitable for the point?">Welche Stelle eignet sich für den Punkt?</span><span class="faq-icon">+</span></summary>
+        <p data-en="A spot on the scan path close to where the external images were taken, for example a drone's take-off spot. Standstill spots are particularly stable. The external images do not have to be taken exactly there: LCC places them itself using image features. In our test, images up to 11 metres above the point were placed correctly.">Eine Stelle im Laufweg, die nahe am Aufnahmeort der Fremdbilder liegt, zum Beispiel am Startplatz einer Drohne. Stillstand-Stellen sind besonders ruhig. Die Fremdbilder müssen nicht exakt von dort stammen: LCC ordnet sie über Bildmerkmale selbst ein. Im Test lagen Bilder bis 11 Meter über dem Punkt richtig.</p></details>
+      <details class="faq"><summary><span class="faq-q" data-en="What do I do next in LCC Studio?">Was mache ich danach in LCC Studio?</span><span class="faq-icon">+</span></summary>
+        <p data-en="Generate Model, Single Model, select the working copy as raw data. At the listed point HDE_n, select the folder with the HD images and start processing. In the report, hdImageCount shows how many images were used.">Generate Model, Single Model, als Rohdaten die Arbeitskopie wählen. Beim angezeigten Punkt HDE_n den Ordner mit den HD-Bildern auswählen und rechnen. Im Bericht zeigt hdImageCount, wie viele Bilder verwertet wurden.</p></details>
+      <details class="faq"><summary><span class="faq-q" data-en="How much disk space does it need?">Wie viel Speicherplatz braucht das?</span><span class="faq-icon">+</span></summary>
+        <p data-en="The working copy is as large as the raw scan (often 5 to 15 GB). Processing in LCC also needs a lot of space on C:, 88 GB in the drone test. If space runs out, LCC stops without a clear message; Restart Processing continues from the saved state.">Die Arbeitskopie ist so groß wie der Rohscan (oft 5 bis 15 GB). Die Berechnung in LCC braucht zusätzlich viel Platz auf C:, im Drohnentest 88 GB. Fällt der Platz aus, bricht LCC ohne klare Meldung ab; mit Restart Processing geht es am gespeicherten Stand weiter.</p></details>
+      <details class="faq"><summary><span class="faq-q" data-en="Can I remove a point again?">Kann ich einen Punkt wieder entfernen?</span><span class="faq-icon">+</span></summary>
+        <p data-en="Yes, the most recently added HD point of a working copy. The line is removed from the CSV; the photo folder is not deleted but renamed and set aside.">Ja, den zuletzt eingetragenen Punkt einer Arbeitskopie. Die Zeile wird aus der CSV genommen, der Fotoordner wird nicht gelöscht, sondern umbenannt beiseitegelegt.</p></details>
+    <div class="tests" data-en="&lt;b&gt;Tested:&lt;/b&gt; 30 rendered images (W1) and 150 drone images of the ceiling (W2, Wiesentheid) were fully accepted by LCC; residual image pose error 1.5 cm."><b>Getestet:</b> 30 gerenderte Bilder (W1) und 150 Drohnenbilder der Decke (W2, Wiesentheid) hat LCC vollständig angenommen; Restabweichung der Bildlagen 1,5 cm.</div>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+<div id="gross" onclick="grossZu()"><img id="grossBild" alt=""><div class="cap" id="grossText"></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const S = { scan:null, info:null, idx:null, fotos:null, fotoErg:null, hd:null, ergebnis:null, stufen:{} };
+let LANG = localStorage.getItem('hdLang') || ((navigator.language||'de').startsWith('de')?'de':'en');
+const T = (de,en) => LANG==='en'?en:de;
+
+/* ---------- Sprache */
+function sprache(l){
+  LANG=l; localStorage.setItem('hdLang',l); document.documentElement.lang=l;
+  document.title = T('HD-Punkt-Werkzeug · design4real','HD Point Tool · design4real');
+  document.querySelectorAll('[data-en]').forEach(el=>{
+    if(el.dataset.de===undefined) el.dataset.de=el.innerHTML;
+    el.innerHTML = l==='en'?el.dataset.en:el.dataset.de;
+  });
+  if(typeof AUFNAHME!=='undefined'&&S.art&&AUFNAHME[S.art]) $('avEmpf').innerHTML=l==='en'?AUFNAHME[S.art].en:AUFNAHME[S.art].de;
+  document.querySelectorAll('[data-en-ph]').forEach(el=>{
+    if(el.dataset.dePh===undefined) el.dataset.dePh=el.placeholder;
+    el.placeholder = l==='en'?el.dataset.enPh:el.dataset.dePh;
+  });
+  document.querySelectorAll('.sprache button').forEach(b=>b.classList.toggle('an',b.dataset.l===l));
+  for(const n in S.stufen) stufe(+n, ...S.stufen[n]);
+  neuZeichnen();
+}
+function neuZeichnen(){
+  if(S.info){ renderScan(); if(S.info.kopie){ stillListe(); punkteZeigen(S.info.punkte); karteText(); } }
+  if(S.idx!=null) renderWahl();
+  if(S.info?.kopie){ renderDev(); renderKameras(); }
+  if(S.fotoErg) renderFotos();
+  if(S.hd) renderHd();
+  pruefeBereit();
+  if(S.ergebnis) renderErgebnis();
+}
+
+async function api(name, data){
+  const r = await fetch('/api/'+name,{method:'POST',headers:{'Content-Type':'application/json','X-Lang':LANG},body:JSON.stringify(data||{})});
+  const j = await r.json();
+  if(!r.ok) throw new Error(j.fehler||T('Fehler','Error'));
+  return j;
+}
+let toastT;
+function meldung(text, fehler){
+  const t=$('toast'); t.textContent=text; t.className='toast an'+(fehler?' fehler':'');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.className='toast',fehler?6000:3200);
+}
+async function waehle(feld, titel, art){
+  try{ const r=await api('dialog',{titel, start:$(feld).value, art:art||'ordner'}); if(r.pfad){ $(feld).value=r.pfad; } }
+  catch(e){ meldung(e.message,true); }
+}
+const mmss = s => { s=Math.max(0,s); const m=Math.floor(s/60), r=Math.round(s%60); return `${m}:${String(r).padStart(2,'0')} min`; };
+const zahl = (v,n=2) => Number(v).toLocaleString(LANG==='en'?'en-GB':'de-DE',{minimumFractionDigits:n,maximumFractionDigits:n});
+const bildUrl = (p,w=360) => '/bild?w='+w+'&p='+encodeURIComponent(p);
+
+const STATUS = {
+  offen:['Offen','Open'], gesperrt:['Gesperrt','Locked'], fertig:['Fertig','Done'], waehlen:['Bitte wählen','Please select'],
+  kopie:['Kopie nötig','Copy needed'], gewaehlt:['Gewählt','Selected'], gefunden:['Gefunden','Found'], geprueft:['Geprüft','Checked'],
+  bereit:['Bereit','Ready'], eingetragen:['Eingetragen','Written']
+};
+function stufe(n, zustand, key){
+  S.stufen[n]=[zustand,key];
+  const el=$('s'+n); el.classList.remove('zu','aktiv','ok');
+  el.classList.add(zustand); $('st'+n).textContent=T(...STATUS[key]);
+  const nv=$('nav'+n); nv.classList.remove('zu','aktiv','ok'); nv.classList.add(zustand); $('nst'+n).textContent=T(...STATUS[key]);
+}
+function gehe(n){ $('s'+n).scrollIntoView({behavior:'smooth',block:'start'}); }
+function hilfe(an){
+  if(an){ document.body.classList.add('hilfe-an'); if(!(history.state&&history.state.ebene)) history.pushState({ebene:'hilfe'},''); }
+  else if(document.body.classList.contains('hilfe-an')){ if(history.state&&history.state.ebene) history.back(); else document.body.classList.remove('hilfe-an'); }
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') hilfe(false); });
+
+/* ---------- Schritt 1 */
+async function scanLaden(pfad){
+  pfad = pfad || $('scanPfad').value;
+  if(!pfad){ meldung(T('Bitte einen Scan-Ordner angeben.','Please enter a scan folder.'),true); return; }
+  try{
+    const j = await api('scan',{pfad});
+    S.scan=j.scan; S.info=j; $('scanPfad').value=j.scan;
+    S.idx=null; S.fotos=null; S.fotoErg=null; S.ergebnis=null; S.dev=null; S.devTreffer=null; S.devGesucht=false; S.kamBilder=null;
+    $('fotoGrid').innerHTML=''; $('fotoHinweis').innerHTML=''; $('fotoKurz').innerHTML=''; $('fotoDetails').style.display=''; $('ergebnis').innerHTML=''; $('devOrdner').value=''; $('fotoQuelle').value='';
+    renderScan();
+    if(j.kopie){
+      $('kopieBox').style.display='none';
+      stufe(1,'ok','fertig'); stufe(2,'aktiv','waehlen'); [3,4,5].forEach(n=>stufe(n,'zu','gesperrt'));
+      karteStart(); punkteZeigen(j.punkte); renderDev(); renderKameras();
+      devSuchen(true);
+    }else{
+      $('kopieBox').style.display='block';
+      stufe(1,'aktiv','kopie'); [2,3,4,5].forEach(n=>stufe(n,'zu','gesperrt'));
+    }
+    pruefeBereit();
+  }catch(e){ meldung(e.message,true); }
+}
+function renderScan(){
+  const j=S.info;
+  const chips=[`<span class="chip"><em>Scan</em>${j.name}</span>`,`<span class="chip"><em>${T('Dauer','Duration')}</em>${mmss(j.dauer)}</span>`,
+    `<span class="chip"><em>${T('Posen','Poses')}</em>${j.zeilen.toLocaleString(LANG==='en'?'en-GB':'de-DE')}</span>`,`<span class="chip"><em>${T('Punkte','Points')}</em>${j.punkte.length}</span>`,
+    `<span class="chip pink">${j.kopie?T('Arbeitskopie','Working copy'):T('Original','Original')}</span>`];
+  $('scanChip').textContent=j.name+' · '+(j.kopie?T('Arbeitskopie','working copy'):T('Original','original')); $('scanChip').classList.add('an');
+  $('scanInfo').innerHTML=`<div class="meta">${chips.join('')}</div>`
+    + (!j.kopie&&j.gesperrt?`<div class="hinweis warn">${T('Dieser Ort ist nur zum Lesen da (Server W: oder LCC-Datenordner). Als Quelle für die Kopie ist er in Ordnung.','This location is read-only (server W: or LCC data folder). It is fine as the source of the copy.')}</div>`:'');
+}
+async function kopieStarten(){
+  try{
+    const j = await api('kopie',{quelle:S.scan, ziel:$('kopieZiel').value});
+    $('kopieBtn').disabled=true; $('kopieFortschritt').style.display='block';
+    const t0=Date.now();
+    const iv=setInterval(async()=>{
+      const s=await api('job',{job:j.job});
+      const p=s.gesamt?s.fertig/s.gesamt:0;
+      $('kopieBalken').style.width=(p*100).toFixed(1)+'%';
+      const sek=(Date.now()-t0)/1000, rest=p>0.01?sek/p-sek:null;
+      $('kopieText').innerHTML=`<em>${T('Kopie','Copy')}</em>${zahl(s.fertig/1e9,1)} ${T('von','of')} ${zahl(s.gesamt/1e9,1)} GB`+(rest?` · ${T('noch ca.','about')} ${mmss(rest)}${T('',' left')}`:'');
+      if(s.status==='fertig'){ clearInterval(iv); meldung(T('Arbeitskopie angelegt.','Working copy created.')); $('kopieBtn').disabled=false; scanLaden(j.ziel); }
+      if(s.status==='fehler'){ clearInterval(iv); $('kopieBtn').disabled=false; meldung(s.meldung,true); }
+    },1000);
+  }catch(e){ meldung(e.message,true); }
+}
+
+/* ---------- Schritt 2: Grundriss */
+const cv=$('cv'), ctx=cv.getContext('2d');
+let V={s:1,ox:0,oy:0}, ziehen=null;
+function karteStart(){ groesse(); ansichtReset(); stillListe(); karteText(); }
+function karteText(){ $('zeitEnde').textContent=mmss(S.info.dauer); $('zeitMitte').textContent=mmss(S.info.dauer/2); document.querySelector('.zoom button:last-child').title=T('Ganze Fläche','Fit all'); }
+function groesse(){ const r=cv.getBoundingClientRect(), d=devicePixelRatio||1; cv.width=r.width*d; cv.height=r.height*d; }
+function ansichtReset(){
+  const P=S.info.posen; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const p of P){ x0=Math.min(x0,p[2]);x1=Math.max(x1,p[2]);y0=Math.min(y0,p[3]);y1=Math.max(y1,p[3]); }
+  const pad=40*(devicePixelRatio||1); const s=Math.min((cv.width-2*pad)/(x1-x0||1),(cv.height-2*pad)/(y1-y0||1));
+  V={s, ox:cv.width/2-s*(x0+x1)/2, oy:cv.height/2+s*(y0+y1)/2}; zeichnen();
+}
+const W2S=(x,y)=>[V.ox+V.s*x, V.oy-V.s*y];
+const S2W=(u,v)=>[(u-V.ox)/V.s, (V.oy-v)/V.s];
+function zoom(f,u,v){ if(!S.info) return; u=u??cv.width/2; v=v??cv.height/2; V.ox=u-(u-V.ox)*f; V.oy=v-(v-V.oy)*f; V.s*=f; zeichnen(); }
+function farbe(t){ // Pflaume -> Pink entlang der Zeit
+  const a=[123,10,82], b=[230,18,138]; return `rgb(${a.map((c,i)=>Math.round(c+(b[i]-c)*t)).join(',')})`;
+}
+function zeichnen(){
+  if(!S.info||!S.info.kopie) return; const d=devicePixelRatio||1, P=S.info.posen, n=P.length, Td=S.info.dauer||1;
+  ctx.clearRect(0,0,cv.width,cv.height);
+  const [wx0,wy1]=S2W(0,0), [wx1,wy0]=S2W(cv.width,cv.height); const step=V.s*d<25?5:1;
+  ctx.strokeStyle='rgba(123,10,82,.06)'; ctx.lineWidth=1; ctx.beginPath();
+  for(let x=Math.floor(wx0/step)*step;x<wx1;x+=step){ const [u]=W2S(x,0); ctx.moveTo(u,0); ctx.lineTo(u,cv.height); }
+  for(let y=Math.floor(wy0/step)*step;y<wy1;y+=step){ const [,v]=W2S(0,y); ctx.moveTo(0,v); ctx.lineTo(cv.width,v); }
+  ctx.stroke();
+  ctx.lineWidth=2.2*d; ctx.lineCap='round';
+  for(let i=1;i<n;i++){ const a=W2S(P[i-1][2],P[i-1][3]), b=W2S(P[i][2],P[i][3]); ctx.strokeStyle=farbe(P[i][1]/Td); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+  for(const s of S.info.stillstand){ const [u,v]=W2S(s.pos[0],s.pos[1]); ctx.beginPath(); ctx.arc(u,v,6*d,0,7); ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=2*d; ctx.strokeStyle='#7B0A52'; ctx.stroke(); }
+  for(const p of S.info.punkte){ const [u,v]=W2S(p.pos[0],p.pos[1]); ctx.save(); ctx.translate(u,v); ctx.rotate(Math.PI/4); ctx.fillStyle='#15121E'; ctx.fillRect(-6*d,-6*d,12*d,12*d); ctx.restore();
+    ctx.font=`700 ${12*d}px Manrope`; ctx.fillStyle='#15121E'; ctx.fillText(p.label,u+10*d,v-10*d); }
+  if(S.idx!=null){ const p=posenZeile(S.idx); const [u,v]=W2S(p[2],p[3]);
+    ctx.beginPath(); ctx.arc(u,v,16*d,0,7); ctx.fillStyle='rgba(194,14,126,.16)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(u,v,7*d,0,7); ctx.fillStyle='#C20E7E'; ctx.fill(); ctx.lineWidth=3*d; ctx.strokeStyle='#fff'; ctx.stroke(); }
+}
+function posenZeile(i){ // nächste übertragene Zeile zum Original-Index
+  const P=S.info.posen; let lo=0,hi=P.length-1; while(lo<hi){ const m=(lo+hi)>>1; if(P[m][0]<i) lo=m+1; else hi=m; } return P[lo];
+}
+function naechste(u,v){
+  const [x,y]=S2W(u,v); let best=null,bd=1e18;
+  for(const p of S.info.posen){ const dd=(p[2]-x)**2+(p[3]-y)**2; if(dd<bd){bd=dd;best=p;} }
+  return {p:best, dpx:Math.sqrt(bd)*V.s};
+}
+function waehlen(p){
+  S.idx=p[0];
+  $('zeit').value=Math.round(p[1]/S.info.dauer*1000);
+  renderWahl(); zeichnen(); stufe(2,'ok','gewaehlt');
+  if(S.fotos){ S.fotos=null; S.fotoErg=null; $('fotoGrid').innerHTML='';
+    if(S.dev&&$('fotoQuelle').value===S.dev.ordner){ $('fotoHinweis').innerHTML=''; $('fotoKurz').innerHTML=`<div class="hinweis" style="margin:0">${T('Punktfotos werden passend zur neuen Stelle gesucht …','Finding point photos for the new spot …')}</div>`; }
+    else { $('fotoKurz').innerHTML=''; $('fotoDetails').style.display=''; $('fotoHinweis').innerHTML=`<div class="hinweis">${T('Stelle geändert: bitte die Punktfotos neu suchen.','Spot changed: please search the point photos again.')}</div>`; }
+    stufe(3,'aktiv','waehlen'); }
+  if($('s3').classList.contains('zu')) stufe(3,'aktiv','waehlen');
+  pruefeBereit();
+  if(S.dev){
+    kamerasZeigen();
+    // Punktfotos (Schritt 3) gleich mitsuchen, sobald die Auswahl kurz ruht
+    clearTimeout(S.fotoTimer);
+    S.fotoTimer=setTimeout(()=>{ if(!$('fotoQuelle').value||$('fotoQuelle').value===S.dev.ordner){ $('fotoQuelle').value=S.dev.ordner; fotosSuchen(); } },600);
+  }
+}
+
+/* ---------- Scannerbilder (Developer-Daten) */
+async function devSuchen(still){
+  if(!S.info) return;
+  try{
+    const j=await api('devsuche',{start:S.info.start, ende:S.info.start+S.info.dauer});
+    S.devGesucht=true;
+    if(j.treffer.length){ S.devTreffer=j.treffer[0]; $('devOrdner').value=j.treffer[0].pfad; await devLaden(true); }
+    else { renderDev(); if(!still) meldung(T('Kein passender LCC-Lauf gefunden. Bitte den Ordner von Hand wählen.','No matching LCC run found. Please select the folder manually.'),true); }
+  }catch(e){ if(!still) meldung(e.message,true); }
+}
+async function devLaden(auto){
+  if(!S.info) return;
+  try{
+    const j=await api('kameras',{ordner:$('devOrdner').value, start:S.info.start, ende:S.info.start+S.info.dauer});
+    S.dev=j; if(!auto) S.devTreffer=null; $('devOrdner').value=j.ordner;
+    if(!$('fotoQuelle').value) $('fotoQuelle').value=j.ordner;
+    renderDev(); if(S.idx!=null) kamerasZeigen(); else renderKameras();
+  }catch(e){ meldung(e.message,true); }
+}
+function renderDev(){
+  if(!S.dev){
+    $('devInfo').innerHTML = S.devGesucht? `<div class="hinweis">${T('Kein LCC-Lauf dieses Scans in LCC Studio gefunden. Ohne Scannerbilder funktioniert alles, nur ohne Vorschau. Bei einem Merge liegen die Bilder unter <span class="mono">raw\\images\\scanN</span>.','No LCC run of this scan found in LCC Studio. Everything works without scanner images, just without preview. For a merge, the images are under <span class="mono">raw\\images\\scanN</span>.')}</div>`:'';
+    return;
+  }
+  const a=S.dev.anzahl, ab=S.dev.abdeckung;
+  $('devInfo').innerHTML=`<div class="meta">${S.devTreffer?`<span class="chip pink"><em>${T('Gefunden in','Found in')}</em>LCC ${S.devTreffer.projekt}</span>`:''}<span class="chip"><em>${T('Bilder','Images')}</em>${[0,1,2,3].map(k=>a[k]).join(' / ')}</span><span class="chip"><em>${T('Passt zum Scan','Matches scan')}</em>${Math.round((ab||0)*100)} %</span></div>`
+    + (ab!=null&&ab<0.5?`<div class="hinweis warn">${T('Diese Bilder passen zeitlich kaum zu diesem Scan. Wahrscheinlich stammen sie von einem anderen Scan.','These images hardly match this scan in time. They probably belong to another scan.')}</div>`:'');
+}
+function kamerasZeigen(){
+  clearTimeout(S.kamTimer);
+  S.kamTimer=setTimeout(async()=>{
+    if(!S.dev||S.idx==null) return;
+    const tok=(S.kamTok=(S.kamTok||0)+1), t=S.info.start+posenZeile(S.idx)[1];
+    try{ const j=await api('kameras',{ordner:S.dev.ordner,t}); if(tok!==S.kamTok) return; S.kamBilder=j.bilder; renderKameras(); }catch(e){}
+  },120);
+}
+/* ---------- 360°-Viewer (WebGL, equirektangulare Textur; Mitte = vorn) */
+class Pano{
+  constructor(el){
+    this.el=el; this.cv=el.querySelector('canvas'); this.yaw=0; this.pitch=0; this.fov=80; this.bereit=false;
+    const gl=this.gl=this.cv.getContext('webgl2')||this.cv.getContext('webgl');
+    const vs=`attribute vec2 p; varying vec2 q; void main(){ q=p; gl_Position=vec4(p,0.,1.); }`;
+    const fs=`precision highp float; varying vec2 q; uniform sampler2D tex; uniform float yaw,pitch,tf,asp;
+      void main(){
+        vec3 d=normalize(vec3(1.0, q.x*tf*asp, q.y*tf));            // x vorn, y rechts, z oben
+        float cp=cos(pitch), sp=sin(pitch);
+        d=vec3(d.x*cp-d.z*sp, d.y, d.x*sp+d.z*cp);
+        float cy=cos(yaw), sy=sin(yaw);
+        d=vec3(d.x*cy-d.y*sy, d.x*sy+d.y*cy, d.z);
+        float lon=atan(d.y,d.x), lat=asin(clamp(d.z,-1.,1.));
+        gl_FragColor=texture2D(tex, vec2(lon/6.2831853+0.5, 0.5-lat/3.1415927));
+      }`;
+    const sh=(t,s)=>{ const o=gl.createShader(t); gl.shaderSource(o,s); gl.compileShader(o); return o; };
+    const pr=this.pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr); gl.useProgram(pr);
+    const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    this.tex=gl.createTexture();
+    let z=null;
+    el.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; z={x:e.clientX,y:e.clientY,yaw:this.yaw,pitch:this.pitch}; el.setPointerCapture(e.pointerId); el.classList.add('zieht'); });
+    el.addEventListener('pointermove',e=>{ if(!z) return; const k=this.fov/this.cv.clientHeight; this.yaw=z.yaw-(e.clientX-z.x)*k; this.pitch=Math.max(-89,Math.min(89,z.pitch+(e.clientY-z.y)*k)); this.zeichnen(); this.bewegt&&this.bewegt(); });
+    const ende=()=>{ z=null; el.classList.remove('zieht'); }; el.addEventListener('pointerup',ende); el.addEventListener('pointercancel',ende);
+    el.addEventListener('wheel',e=>{ e.preventDefault(); this.fov=Math.max(25,Math.min(130,this.fov*(e.deltaY>0?1.1:1/1.1))); this.zeichnen(); this.bewegt&&this.bewegt(); },{passive:false});
+    new ResizeObserver(()=>this.zeichnen()).observe(el);
+  }
+  laden(url){
+    return new Promise((ok,fehl)=>{
+      const im=new Image(); this.url=url;
+      im.onload=()=>{ if(this.url!==url) return ok(false); const gl=this.gl; gl.bindTexture(gl.TEXTURE_2D,this.tex);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,this.gl instanceof WebGL2RenderingContext?gl.REPEAT:gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        this.bereit=true; this.zeichnen(); ok(true); };
+      im.onerror=()=>fehl(new Error('Bild')); im.src=url;
+    });
+  }
+  blick(yaw,pitch,fov){ this.yaw=yaw; this.pitch=pitch; if(fov) this.fov=fov; this.zeichnen(); this.bewegt&&this.bewegt(); }
+  zeichnen(){
+    const gl=this.gl, d=devicePixelRatio||1, w=Math.round(this.cv.clientWidth*d), h=Math.round(this.cv.clientHeight*d);
+    if(!w||!h) return; if(this.cv.width!==w||this.cv.height!==h){ this.cv.width=w; this.cv.height=h; }
+    gl.viewport(0,0,w,h); gl.clearColor(.1,.08,.15,1); gl.clear(gl.COLOR_BUFFER_BIT); if(!this.bereit) return;
+    const u=n=>gl.getUniformLocation(this.pr,n), r=Math.PI/180;
+    gl.uniform1f(u('yaw'),this.yaw*r); gl.uniform1f(u('pitch'),this.pitch*r); gl.uniform1f(u('tf'),Math.tan(this.fov*r/2)); gl.uniform1f(u('asp'),w/h);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+}
+let PS=null, PV=null;
+function panoVoll(id){ const el=$(id); if(document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); }
+function panoUrl(t){ return `/panorama?scan=${encodeURIComponent(S.scan)}&ordner=${encodeURIComponent(S.dev.ordner)}&t=${t.toFixed(3)}&breite=2048&lang=${LANG}`; }
+function renderRund(){
+  const box=$('rundBox');
+  if(!S.dev||S.idx==null){ box.style.display='none'; $('modulC').style.display='none'; return; }
+  box.style.display=''; $('modulC').style.display='';
+  if(!PS){ PS=new Pano($('panoScan')); PS.bewegt=()=>{ panoInfo(); koppeln(PS); }; }
+  const t=S.info.start+posenZeile(S.idx)[1], url=panoUrl(t);
+  if(PS.url===url) return;
+  clearTimeout(S.panoTimer);
+  $('panoInfo').textContent=T('lädt …','loading …');
+  S.panoTimer=setTimeout(()=>PS.laden(url).then(neu=>{ if(neu) panoInfo(); }).catch(()=>{ $('panoInfo').textContent=T('Kein Fisheye-Bild an dieser Stelle.','No fisheye image at this spot.'); }),150);
+}
+function panoInfo(){
+  const y=((PS.yaw%360)+540)%360-180, p=PS.pitch;
+  const wo=p>55?T('oben','up'):p<-55?T('unten','down'):Math.abs(y)<45?T('vorn','forward'):Math.abs(y)>135?T('hinten','back'):y>0?T('rechts','right'):T('links','left');
+  $('panoInfo').textContent=`${wo} · ${Math.round(PS.fov)}° ${T('Bildwinkel','field of view')}`;
+}
+function grossUrl(url,text){ $('grossBild').src=url; $('grossText').textContent=text; grossAuf(); }
+const AUFNAHME={
+  drohne_innen:{anordnung:'oben_unten', modus:'ring', richt:'oben',
+    de:'Empfehlung: <b>Senkrecht nach oben</b> für die Decke, <b>Schräg nach unten</b> für Oberseiten von Altären, Gesimsen und Ähnlichem.',
+    en:'Recommended: <b>Straight up</b> for the ceiling, <b>Down at 45°</b> for tops of altars, cornices and similar.'},
+  drohne_aussen:{anordnung:'oben_unten', modus:'ring', richt:'unten_schraeg',
+    de:'Empfehlung: <b>Schräg nach unten</b> für Dächer und Oberseiten. Der Himmel nach oben bringt nichts.',
+    en:'Recommended: <b>Down at 45°</b> for roofs and tops. Looking up at the sky adds nothing.'},
+  hand:{anordnung:'vorn_hinten', modus:'ring', richt:'waende',
+    de:'Empfehlung: <b>Wände</b>. Decke und Boden sind meist schon gut gescannt.',
+    en:'Recommended: <b>Walls</b>. Ceiling and floor are usually scanned well already.'}
+};
+function aufnahmeArt(a, still){
+  const x=AUFNAHME[a]; if(!x) return; S.art=a;
+  document.querySelectorAll('.akarte').forEach(b=>b.classList.toggle('an',b.dataset.art===a));
+  $('vAnordnung').value=x.anordnung; $('vModus').value=x.modus; $('avRicht').value=x.richt;
+  $('avEmpf').innerHTML=LANG==='en'?x.en:x.de; $('avEmpf').style.display='';
+  S.treffer=null; renderTreffer(); avSchaetzen();
+  if(S.video&&!still) vNeu();
+  merken();
+}
+const IST_VIDEO = p => /\.(insv|mp4|mov)$/i.test(p||'');
+async function vglLaden(still){
+  const p=$('vglOrdner').value;
+  if(!p){ if(!still) meldung(T('Bitte ein 360°-Video oder einen Bilderordner angeben.','Please enter a 360° video or an image folder.'),true); return; }
+  try{
+    if(IST_VIDEO(p)){ await videoLaden(p); return; }
+    const j=await api('liste',{ordner:p}); S.vgl=j; S.video=null; $('vglOrdner').value=j.ordner;
+    $('videoLeiste').style.display='none'; $('ausVideo').style.display='none';
+    const r=$('vglRegler'); r.max=j.bilder.length-1; r.value=0; r.style.display=j.bilder.length>1?'':'none';
+    vglZeigen(0);
+  }catch(e){ meldung(e.message,true); }
+}
+
+/* ---------- 360°-Video im Vergleichsfeld */
+async function videoLaden(p, zeit){
+  const j=await api('videoinfo',{pfad:p});
+  S.video=j; S.vgl=null; $('vglOrdner').value=j.pfad;
+  $('vglRegler').style.display='none'; $('vglBild').style.display='none'; $('panoVgl').style.display='';
+  $('videoLeiste').style.display=''; $('ausVideo').style.display='';
+  $('vRegler').max=j.dauer.toFixed(1); $('vDauer').textContent=mmss(j.dauer);
+  if(!PV){ PV=new Pano($('panoVgl')); PV.bewegt=()=>{ vglInfo(); koppeln(PV); }; }
+  if(PS) PS.bewegt=()=>{ panoInfo(); koppeln(PS); };
+  if(j.art==='equirect') $('vAnordnung').disabled=true; else $('vAnordnung').disabled=false;
+  vZeitWahl(zeit!=null?zeit:(S.vZeit&&S.vZeit<j.dauer?S.vZeit:0));
+  if(!$('avVon').value){ $('avVon').value=S.vZeit.toFixed(1); $('avBis').value=Math.min(j.dauer,S.vZeit+20).toFixed(1); }
+  avSchaetzen();
+}
+function vZeitWahl(t){
+  if(!S.video) return;
+  S.vZeit=Math.max(0,Math.min(S.video.dauer-0.05,t)); $('vRegler').value=S.vZeit;
+  $('vZeit').textContent=mmss(S.vZeit).replace(' min','')+'.'+Math.floor((S.vZeit%1)*10);
+  $('vglName').textContent=`${S.video.name} · ${S.video.art==='dual'?T('2 Fisheyes','2 fisheyes'):T('Panorama','panorama')} · ${zahl(S.video.groesse_gb,1)} GB`;
+  vNeu();
+}
+function vSchritt(s){ vZeitWahl((S.vZeit||0)+s); }
+function vNeu(){
+  if(!S.video) return; avSchaetzen();
+  clearTimeout(S.vTimer);
+  $('panoVglInfo').textContent=T('lädt …','loading …');
+  S.vTimer=setTimeout(()=>{
+    const url=`/videopano?pfad=${encodeURIComponent(S.video.pfad)}&t=${S.vZeit.toFixed(2)}&anordnung=${$('vAnordnung').value}&breite=2048&lang=${LANG}`;
+    PV.laden(url).then(neu=>{ if(neu) vglInfo(); }).catch(()=>{ $('panoVglInfo').textContent=T('Bild ließ sich nicht lesen.','Could not read the frame.'); });
+  },250);
+}
+function vglInfo(){
+  if(!PV) return; const p=PV.pitch;
+  const wo=p>55?T('oben','up'):p<-55?T('unten','down'):T('waagerecht','level');
+  $('panoVglInfo').textContent=`${mmss(S.vZeit||0)} · ${wo} · ${Math.round(PV.fov)}°`;
+}
+let koppelt=false;
+function vKoppeln(){ S.koppelVersatz = PV&&PS ? PV.yaw-PS.yaw : 0; }
+function koppeln(von){
+  if(koppelt||!$('vKoppeln').checked||!PS||!PV) return;
+  koppelt=true;
+  if(von===PS) PV.blick(PS.yaw+S.koppelVersatz,PS.pitch,PS.fov); else PS.blick(PV.yaw-S.koppelVersatz,PV.pitch,PV.fov);
+  koppelt=false;
+}
+
+/* ---------- passende Stelle automatisch suchen */
+async function jobWarten(id, fortschritt){
+  for(;;){
+    await new Promise(r=>setTimeout(r,900));
+    const j=await api('job',{job:id}); fortschritt&&fortschritt(j);
+    if(j.status!=='läuft') return j;
+  }
+}
+async function stelleSuchen(){
+  if(!S.video||!S.dev){ meldung(T('Dafür braucht es Scannerbilder (Schritt 2) und ein 360°-Video.','This needs scanner images (step 2) and a 360° video.'),true); return; }
+  const box=$('suchErgebnis');
+  try{
+    const r=await api('stellensuche',{scan:S.scan, ordner:S.dev.ordner, pfad:S.video.pfad, t:S.vZeit, anordnung:$('vAnordnung').value, modus:$('vModus').value});
+    box.innerHTML=`<div class="balken" style="margin-top:8px"><i id="suchBalken"></i></div><div class="hinweis" id="suchText" style="margin:0">${T('Vergleiche …','Comparing …')}</div>`;
+    const j=await jobWarten(r.job, j=>{ if(j.gesamt){ $('suchBalken').style.width=(100*j.fertig/j.gesamt)+'%'; $('suchText').textContent=T(`Scannerblick entlang des Laufwegs: ${j.fertig} von ${j.gesamt} Stellen (nur beim ersten Mal, danach sofort)`,`Scanner view along the path: ${j.fertig} of ${j.gesamt} spots (only the first time, instant afterwards)`); } });
+    if(j.status!=='fertig') throw new Error(j.fehler||'Fehler');
+    S.treffer=j.treffer; S.trefferModus=$('vModus').value; renderTreffer();
+  }catch(e){ box.innerHTML=''; meldung(e.message,true); }
+}
+function renderTreffer(){
+  const box=$('suchErgebnis'); if(!S.treffer) { box.innerHTML=''; return; }
+  if(!S.treffer.length){ box.innerHTML=`<div class="hinweis warn" style="margin:8px 0 0">${T('Keine passende Stelle gefunden. Eine Videostelle wählen, an der die Kamera ruhig und waagerecht steht, am besten kurz nach dem Start.','No matching spot found. Pick a video moment where the camera is steady and level, ideally right after take-off.')}</div>`; return; }
+  box.innerHTML=`<div class="hinweis" style="margin:8px 0 0">${T('Vorschläge: so sieht der Scanner an diesen Stellen aus. Den wählen, der zum Video passt; ähnliche Raumteile können täuschen.','Suggestions: what the scanner sees at these spots. Pick the one that matches the video; similar parts of the room can be misleading.')}</div>
+  <div class="treffer${S.trefferModus==='ring'?' ring':''}">${S.treffer.map((x,i)=>`<button onclick="trefferWahl(${i})" class="${S.trefferWahl===i?'an':''}"><img src="/blickoben?scan=${encodeURIComponent(S.scan)}&ordner=${encodeURIComponent(S.dev.ordner)}&t=${x.t.toFixed(3)}&modus=${S.trefferModus||'decke'}" alt=""><span>${mmss(x.trel)}<small>${T('Übereinstimmung','match')} ${Math.round(x.anteil*100)} %</small></span></button>`).join('')}</div>`;
+}
+function trefferWahl(i){
+  const x=S.treffer[i]; S.trefferWahl=i;
+  let best=S.info.posen[0]; for(const p of S.info.posen){ if(Math.abs(p[1]-x.trel)<Math.abs(best[1]-x.trel)) best=p; }
+  waehlen(best); renderTreffer();
+  if(PS) PS.blick(PS.yaw,85,PS.fov);
+}
+
+/* ---------- HD-Bilder aus dem Video schneiden */
+const RICHT_N={oben:1, oben_ring:7, waende:12, rundum:18, unten:1, unten_schraeg:6, unten_alles:7}, RICHT_N_HAND={oben:1, oben_ring:7, waende:8, rundum:12, unten:1, unten_schraeg:6, unten_alles:7};
+function avSchaetzen(){
+  const von=+$('avVon').value, bis=+$('avBis').value, a=+$('avAbst').value;
+  if(!(bis>von)||!(a>0)){ $('avAnzahl').textContent=''; return; }
+  const n=(Math.floor((bis-von)/a+1e-6)+1)*(($('vAnordnung').value==='vorn_hinten'&&S.video&&S.video.art==='dual')?RICHT_N_HAND:RICHT_N)[$('avRicht').value];
+  $('avAnzahl').textContent=`≈ ${n} ${T('Bilder','images')}`+(n>1000?T(' – zu viele (max. 1000)',' – too many (max 1000)'):n<20?T(' – zu wenige (min. ~20)',' – too few (min ~20)'):'');
+  $('avAnzahl').className='chip'+(n>1000||n<20?' pink':'');
+}
+['avVon','avBis'].forEach(id=>$(id).addEventListener('input',avSchaetzen));
+async function avStarten(){
+  if(!S.video) return;
+  try{
+    const r=await api('hdausvideo',{pfad:S.video.pfad, von:$('avVon').value, bis:$('avBis').value, abstand:$('avAbst').value,
+      richtungen:$('avRicht').value, hfov:$('avFov').value, anordnung:$('vAnordnung').value, ziel:$('avZiel').value});
+    $('avStart').disabled=true; $('avFortschritt').style.display='';
+    const j=await jobWarten(r.job, j=>{ $('avBalken').style.width=(100*j.fertig/Math.max(1,j.gesamt))+'%'; $('avText').textContent=T(`${j.fertig} von ${j.gesamt} Bildern … ${r.ziel}`,`${j.fertig} of ${j.gesamt} images … ${r.ziel}`); });
+    $('avStart').disabled=false;
+    if(j.status!=='fertig') throw new Error(j.fehler||'Fehler');
+    $('avText').textContent=T(`${j.fertig} Bilder mit Brennweite erzeugt: ${r.ziel}`,`${j.fertig} images with focal length created: ${r.ziel}`);
+    $('hdOrdner').value=r.ziel; await hdLaden();
+  }catch(e){ $('avStart').disabled=false; meldung(e.message,true); }
+}
+function vglZeigen(i){
+  if(!S.vgl) return; S.vglI=i; const p=S.vgl.bilder[i], d=$('vglBild');
+  $('vglName').textContent=`${p.split(/[\\/]/).pop()} · ${i+1}/${S.vgl.bilder.length}`;
+  const probe=new Image();
+  probe.onload=()=>{
+    if(S.vglI!==i) return;
+    const rund=Math.abs(probe.naturalWidth/probe.naturalHeight-2)<0.05;      // 2:1 = 360°-Panorama
+    $('panoVgl').style.display=rund?'':'none'; d.style.display=rund?'none':'';
+    if(rund){ if(!PV) PV=new Pano($('panoVgl')); PV.laden(bildUrl(p,4096)); }
+    else { d.textContent=''; d.style.backgroundImage=`url('${probe.src}')`; }
+  };
+  probe.src=bildUrl(p,700);
+}
+function vglGross(){ if(S.vgl) grossUrl(bildUrl(S.vgl.bilder[S.vglI||0],1600),S.vgl.bilder[S.vglI||0].split(/[\\/]/).pop()); }
+
+function renderKameras(){
+  renderRund();
+  const el=$('kameras');
+  if(!S.dev){ el.innerHTML=`<div class="platz">${T('Scannerbilder laden, um zu sehen, was der Scanner an der gewählten Stelle gesehen hat.','Load scanner images to see what the scanner saw at the selected spot.')}</div>`; return; }
+  if(!S.kamBilder){ el.innerHTML=`<div class="platz">${T('Stelle im Grundriss anklicken oder die Zeitleiste ziehen.','Click a spot on the map or drag the timeline.')}</div>`; return; }
+  el.innerHTML=S.kamBilder.map(b=>{
+    if(!b.pfad) return `<div class="kam leer">camera_${b.kamera} · ${T('keine Bilder','no images')}</div>`;
+    const fern=Math.abs(b.abstand)>2;
+    return `<div class="kam${fern?' fern':''}" data-p="${encodeURIComponent(b.pfad)}" data-k="${b.kamera}" onclick="gross(this)"><div class="im" style="background-image:url('${bildUrl(b.pfad,420)}')"></div><div class="t">camera_${b.kamera}<small>${fern?T('nächstes ','nearest '):''}${(b.abstand>0?'+':'')+zahl(b.abstand,1)} s</small></div></div>`;
+  }).join('');
+}
+function gross(el){
+  const p=decodeURIComponent(el.dataset.p);
+  $('grossBild').src=bildUrl(p,1600); $('grossText').textContent=`camera_${el.dataset.k} · ${p.split(/[\\/]/).pop()}`;
+  grossAuf();
+}
+/* Großansicht und Hilfe als eigener Verlaufsschritt: „Zurück“ im Browser schließt sie, statt die Seite zu verlassen */
+function grossAuf(){ $('gross').classList.add('an'); if(!(history.state&&history.state.ebene)) history.pushState({ebene:'gross'},''); }
+function grossZu(){ if(history.state&&history.state.ebene) history.back(); else $('gross').classList.remove('an'); }
+window.addEventListener('popstate',()=>{ $('gross').classList.remove('an'); document.body.classList.remove('hilfe-an'); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') grossZu(); });
+
+/* ---------- Zustand merken (lokal im Browser) und nach Neuladen wiederherstellen */
+function merken(){
+  try{
+    const z={scan:S.scan, dev:S.dev?$('devOrdner').value:'', idx:S.idx, vgl:S.vgl?S.vgl.ordner:'', vglI:S.vglI||0, art:S.art||'', video:S.video?S.video.pfad:'', vZeit:S.vZeit||0, anordnung:$('vAnordnung').value, modus:$('vModus').value,
+             hd:S.hd?$('hdOrdner').value:'', blick:PS?[PS.yaw,PS.pitch,PS.fov]:null};
+    localStorage.setItem('hdwz_zustand',JSON.stringify(z));
+  }catch(e){}
+}
+setInterval(()=>{ if(S.scan) merken(); },2000);
+window.addEventListener('pagehide',()=>{ if(S.scan) merken(); });
+async function wiederherstellen(){
+  let z=null; try{ z=JSON.parse(localStorage.getItem('hdwz_zustand')||'null'); }catch(e){}
+  if(!z||!z.scan) return;
+  meldung(T('Letzte Sitzung wird wiederhergestellt …','Restoring the last session …'));
+  await scanLaden(z.scan); if(!S.info||!S.info.kopie) return;
+  if(z.dev){ $('devOrdner').value=z.dev; await devLaden(true); }
+  if(z.idx!=null){ const p=S.info.posen.find(q=>q[0]===z.idx); if(p){ waehlen(p); setTimeout(()=>gehe(2),300); } }
+  if(z.blick&&S.dev){ renderRund(); PS&&PS.blick(...z.blick); }
+  if(z.art) aufnahmeArt(z.art,true);
+  if(z.video){ $('vAnordnung').value=z.anordnung||'oben_unten'; $('vModus').value=z.modus||'ring'; try{ await videoLaden(z.video,z.vZeit); }catch(e){} }
+  if(z.vgl){ $('vglOrdner').value=z.vgl; await vglLaden(true); if(S.vgl&&z.vglI<S.vgl.bilder.length){ $('vglRegler').value=z.vglI; vglZeigen(z.vglI); } }
+  if(z.hd){ $('hdOrdner').value=z.hd; await hdLaden(); }
+}
+let hoverT=null, hoverIdx=null;
+function hoverBilder(p){
+  if(!S.dev) return;
+  if(hoverIdx!=null && Math.abs(posenZeile(hoverIdx)[1]-p[1])<0.7) return;
+  hoverIdx=p[0]; clearTimeout(hoverT);
+  hoverT=setTimeout(async()=>{
+    const tok=(S.hovTok=(S.hovTok||0)+1);
+    try{
+      const j=await api('kameras',{ordner:S.dev.ordner,t:S.info.start+p[1]});
+      if(tok!==S.hovTok||$('tip').style.display==='none') return;
+      const bs=j.bilder.filter(b=>b.pfad&&Math.abs(b.abstand)<=2).slice(0,3);
+      $('tipBilder').innerHTML=bs.map(b=>`<img src="${bildUrl(b.pfad,220)}" alt="">`).join('');
+    }catch(e){}
+  },90);
+}
+function renderWahl(){
+  const p=posenZeile(S.idx), P=S.info.posen, k=P.indexOf(p);
+  const a=P[Math.max(0,k-3)], b=P[Math.min(P.length-1,k+3)];
+  const v=Math.hypot(b[2]-a[2],b[3]-a[3],b[4]-a[4])/Math.max(0.01,b[1]-a[1]);
+  $('wZeit').textContent=mmss(p[1])+'  ('+zahl(p[1],1)+' s)';
+  $('wPos').textContent=`x ${zahl(p[2])} · y ${zahl(p[3])}`;
+  $('wHoehe').textContent=`z ${zahl(p[4])} m`;
+  $('wTempo').textContent=zahl(v)+' m/s'+(v<0.1?T(' · steht',' · standing'):'');
+  $('wZeile').textContent='#'+p[0];
+}
+function zeitWahl(w){ if(!S.info) return; const t=w/1000*S.info.dauer; let best=S.info.posen[0]; for(const p of S.info.posen){ if(Math.abs(p[1]-t)<Math.abs(best[1]-t)) best=p; } waehlen(best); }
+cv.addEventListener('wheel',e=>{ e.preventDefault(); const d=devicePixelRatio||1; zoom(e.deltaY<0?1.15:1/1.15,e.offsetX*d,e.offsetY*d); },{passive:false});
+cv.addEventListener('mousedown',e=>{ ziehen={x:e.offsetX,y:e.offsetY,ox:V.ox,oy:V.oy,weg:0}; });
+window.addEventListener('mouseup',e=>{ if(ziehen&&ziehen.weg<4&&e.target===cv&&S.info){ const d=devicePixelRatio||1; const n=naechste(e.offsetX*d,e.offsetY*d); if(n.p&&n.dpx<40*d) waehlen(n.p); } ziehen=null; });
+cv.addEventListener('mousemove',e=>{
+  const d=devicePixelRatio||1;
+  if(ziehen){ const dx=e.offsetX-ziehen.x, dy=e.offsetY-ziehen.y; ziehen.weg=Math.max(ziehen.weg,Math.hypot(dx,dy)); V.ox=ziehen.ox+dx*d; V.oy=ziehen.oy+dy*d; zeichnen(); return; }
+  if(!S.info) return; const n=naechste(e.offsetX*d,e.offsetY*d), tip=$('tip');
+  if(n.p&&n.dpx<40*d){
+    const neu=tip.style.display!=='block'||tip.dataset.i!=n.p[0];
+    tip.style.display='block'; tip.dataset.i=n.p[0];
+    const breit=S.dev?330:150, hoch=S.dev?110:30;
+    tip.style.left=(e.offsetX+14+breit>cv.clientWidth? e.offsetX-14-breit : e.offsetX+14)+'px';
+    tip.style.top=(e.offsetY+12+hoch>cv.clientHeight? e.offsetY-12-hoch : e.offsetY+12)+'px';
+    if(neu){ tip.innerHTML=`<div>${mmss(n.p[1])} · z ${zahl(n.p[4])} m</div>`+(S.dev?`<div class="tb" id="tipBilder"></div>`:''); hoverIdx=null; }
+    hoverBilder(n.p);
+  }
+  else tip.style.display='none';
+});
+cv.addEventListener('mouseleave',()=>$('tip').style.display='none');
+window.addEventListener('resize',()=>{ if(S.info&&S.info.kopie){ groesse(); ansichtReset(); } });
+function stillListe(){
+  const L=S.info.stillstand;
+  $('stillListe').innerHTML = L.length? L.map((s,k)=>`<button onclick="stillWahl(${k})"><span>${mmss(s.von)}</span><small>${zahl(s.dauer,1)} s · z ${zahl(s.pos[2])} m</small></button>`).join('')
+    : `<div style="font-size:13.5px;color:var(--text-faint);padding:6px 10px">${T('Keine längeren Stillstände gefunden.','No longer standstills found.')}</div>`;
+}
+function stillWahl(k){ const s=S.info.stillstand[k]; waehlen(posenZeile(s.i)); document.querySelectorAll('#stillListe button').forEach((b,i)=>b.classList.toggle('an',i===k)); }
+function punkteZeigen(pts){
+  S.info.punkte=pts;
+  $('punktListe').innerHTML = pts.length? `<table><tr><th>${T('Punkt','Point')}</th><th>${T('Zeit','Time')}</th><th>${T('Fotos','Photos')}</th><th></th></tr>${pts.map((p,k)=>`<tr><td>${p.label}</td><td>${mmss(p.t-S.info.start)}</td><td>${p.fotos}</td><td>${k===pts.length-1&&p.label.startsWith('HDE_')?`<button class="btn sek klein" onclick="entfernen('${p.label}')">${T('Entfernen','Remove')}</button>`:''}</td></tr>`).join('')}</table>`
+    : `<div style="font-size:13.5px;color:var(--text-faint)">${T('Noch keine Punkte.','No points yet.')}</div>`;
+  zeichnen();
+}
+async function entfernen(label){
+  if(!confirm(T(`Punkt ${label} aus der Arbeitskopie entfernen? Der Fotoordner wird nur umbenannt, nicht gelöscht.`,`Remove point ${label} from the working copy? The photo folder is only renamed, not deleted.`))) return;
+  try{ const j=await api('entfernen',{scan:S.scan,label}); punkteZeigen(j.punkte); S.ergebnis=null; $('ergebnis').innerHTML=''; pruefeBereit(); meldung(T(`${label} entfernt.`,`${label} removed.`)); }catch(e){ meldung(e.message,true); }
+}
+
+/* ---------- Schritt 3 */
+async function fotosSuchen(){
+  if(S.idx==null){ meldung(T('Bitte zuerst in Schritt 2 eine Stelle wählen.','Please pick a spot in step 2 first.'),true); return; }
+  try{
+    const t=S.info.start+posenZeile(S.idx)[1]+0.5;
+    const j=await api('punktfotos',{ordner:$('fotoQuelle').value, t});
+    S.fotoErg=j; S.fotos=j.bilder.map(b=>b.pfad);
+    renderFotos();
+    stufe(3,'ok','gefunden'); if($('s4').classList.contains('zu')) stufe(4,'aktiv','waehlen');
+    pruefeBereit();
+  }catch(e){ meldung(e.message,true); }
+}
+function fotoAnsicht(){
+  const j=S.fotoErg, auto=!!(j&&j.art==='developer'&&S.dev&&$('fotoQuelle').value===S.dev.ordner);
+  if(!auto){ $('fotoKurz').innerHTML=''; $('fotoDetails').style.display=''; return; }
+  const ab=j.bilder.find(b=>b.ersatz==null&&b.abstand!=null), kop=j.bilder.filter(b=>b.ersatz!=null);
+  $('fotoKurz').innerHTML=`<div class="zeile" style="margin-bottom:${S.fotoOffen?'10px':'0'}"><div class="hinweis gut" style="flex:1;margin:0">${T('Automatisch gesetzt: die vier Scannerbilder zur gewählten Stelle','Set automatically: the four scanner images for the selected spot')}${ab?` (${(ab.abstand>0?'+':'')+zahl(ab.abstand,2)} s)`:''}${kop.length?T(`, ${kop.map(b=>'camera_'+b.kamera).join(', ')} als Kopie`,`, ${kop.map(b=>'camera_'+b.kamera).join(', ')} as a copy`):''}. ${T('Nur nötig, damit LCC den Punkt erkennt; nichts zu tun.','Only needed so LCC recognises the point; nothing to do.')}</div><button class="btn sek klein" onclick="S.fotoOffen=!S.fotoOffen;fotoAnsicht()">${S.fotoOffen?T('Ausblenden','Hide'):T('Details','Details')}</button></div>`;
+  $('fotoDetails').style.display=S.fotoOffen?'':'none';
+}
+function renderFotos(){
+  const j=S.fotoErg; fotoAnsicht();
+  const hinweise=j.bilder.filter(b=>b.hinweis).map(b=>b.hinweis); if(j.hinweis) hinweise.push(j.hinweis);
+  $('fotoHinweis').innerHTML = hinweise.length? `<div class="hinweis warn">${hinweise.join('<br>')}</div>` :
+    (j.art==='developer'?`<div class="hinweis gut">${T('Echte Scannerbilder zum gewählten Zeitpunkt gefunden.','Real scanner images found for the selected moment.')}</div>`:'');
+  $('fotoGrid').innerHTML=j.bilder.map(b=>`<div class="bild"><div class="im" style="background-image:url('${bildUrl(b.pfad)}')"></div><div class="t">camera_${b.kamera}${b.ersatz!=null?T(' (Kopie)',' (copy)'):''}<small>${b.abstand!=null?(b.abstand>0?'+':'')+zahl(b.abstand,2)+' s':b.pfad.split(/[\\/]/).pop()}</small></div></div>`).join('');
+}
+
+/* ---------- Schritt 4 */
+async function hdLaden(){
+  try{
+    const j=await api('hdbilder',{ordner:$('hdOrdner').value}); S.hd=j;
+    renderHd();
+    $('exifBox').style.display=j.exif.f35?'none':'block'; $('exifSchreiben').checked=!j.exif.f35;
+    stufe(4,'ok','geprueft'); pruefeBereit();
+  }catch(e){ meldung(e.message,true); }
+}
+function renderHd(){
+  const j=S.hd, f35=j.exif.f35;
+  $('hdInfo').innerHTML=`<div class="meta"><span class="chip"><em>${T('Bilder','Images')}</em>${j.anzahl}</span><span class="chip"><em>${T('Größe','Size')}</em>${zahl(j.mb/1000,2)} GB</span><span class="chip"><em>Format</em>${j.formate.join(', ')}</span><span class="chip ${f35?'':'pink'}"><em>${T('KB-Brennweite','35 mm focal length')}</em>${f35?zahl(f35,1)+' mm':T('fehlt','missing')}</span></div>`
+    + (j.anzahl<20?`<div class="hinweis warn">${T('Weniger als 20 Bilder: LCC verwertet HD-Punkte erst ab etwa 20 Bildern zuverlässig.','Fewer than 20 images: LCC only uses HD points reliably from about 20 images.')}</div>`:'')
+    + (j.anzahl>1000?`<div class="hinweis warn">${T('Mehr als 1000 Bilder: bitte auf mehrere Punkte verteilen.','More than 1000 images: please split them across several points.')}</div>`:'')
+    + (f35?`<div class="hinweis gut">${T('Brennweite ist eingetragen, die Bilder können so verwendet werden.','Focal length is present, the images can be used as they are.')}</div>`
+          :`<div class="hinweis warn">${T('Ohne Brennweite rät LCC das Objektiv. Bitte Blickwinkel oder Kleinbild-Brennweite angeben und in eine Kopie schreiben lassen.','Without a focal length, LCC has to guess the lens. Please enter the field of view or the 35 mm focal length and let the tool write it into a copy.')}</div>`);
+  $('hdGrid').innerHTML=j.vorschau.map(p=>`<div class="bild"><div class="im" style="background-image:url('${bildUrl(p,260)}')"></div><div class="t">${p.split(/[\\/]/).pop()}</div></div>`).join('');
+}
+function hfovZuF35(){ const h=parseFloat($('hfov').value); if(h>0&&h<179){ $('f35').value=(18/Math.tan(h*Math.PI/360)).toFixed(1); } pruefeBereit(); }
+
+/* ---------- Schritt 5 */
+function pruefeBereit(){
+  const fehlt=[];
+  if(!S.scan||!S.info?.kopie) fehlt.push(T('Arbeitskopie','working copy'));
+  if(S.idx==null) fehlt.push(T('Stelle','spot'));
+  if(!S.fotos) fehlt.push(T('Punktfotos','point photos'));
+  const exif = S.hd && !S.hd.exif.f35 && $('exifSchreiben').checked;
+  if(exif && !(parseFloat($('f35').value)>0)) fehlt.push(T('Brennweite','focal length'));
+  $('schreibBtn').disabled=fehlt.length>0||!!S.ergebnis;
+  $('bereitText').textContent=S.ergebnis?'':(fehlt.length?T('Es fehlt noch: ','Still missing: ')+fehlt.join(', '):T('Alles bereit.','All set.'));
+  if(S.info?.kopie && S.idx!=null){
+    const p=posenZeile(S.idx);
+    const nr=S.ergebnis?S.ergebnis.label:'HDE_'+(Math.max(0,...S.info.punkte.map(q=>q.id))+1);
+    $('zusammenfassung').innerHTML=`<span class="chip"><em>Scan</em>${S.info.name}</span><span class="chip"><em>${T('Neuer Punkt','New point')}</em>${nr}</span><span class="chip"><em>${T('Zeit','Time')}</em>${mmss(p[1])}</span>`
+      +(S.hd?`<span class="chip"><em>${T('HD-Bilder','HD images')}</em>${S.hd.anzahl}${exif?' · EXIF '+$('f35').value+' mm':''}</span>`:`<span class="chip pink">${T('HD-Bilder später in LCC wählen','Select HD images later in LCC')}</span>`);
+    if(fehlt.length===0 && $('s5').classList.contains('zu')) stufe(5,'aktiv','bereit');
+  }
+}
+async function schreiben(){
+  const exif = S.hd && !S.hd.exif.f35 && $('exifSchreiben').checked;
+  try{
+    $('schreibBtn').disabled=true;
+    const j=await api('schreiben',{scan:S.scan,index:S.idx,fotos:S.fotos, hd:S.hd?{ordner:S.hd.ordner, f35:exif?parseFloat($('f35').value):null}:null});
+    S.ergebnis=j; punkteZeigen(j.punkte); stufe(5,'ok','eingetragen'); renderErgebnis(); pruefeBereit();
+    meldung(T(`${j.label} eingetragen.`,`${j.label} written.`));
+  }catch(e){ meldung(e.message,true); pruefeBereit(); }
+}
+function renderErgebnis(){
+  const j=S.ergebnis;
+  $('ergebnis').innerHTML=`<div class="band"><div class="ring"></div>
+    <div class="eb">${T('Eingetragen','Written')}</div>
+    <h3>${T(`${j.label} steht in der Arbeitskopie`,`${j.label} is now in the working copy`)}</h3>
+    <p>${T('Diese Zeile wurde in <span class="mono">control_points.csv</span> geschrieben, die vier Punktfotos liegen im Fotoordner.','This line was written to <span class="mono">control_points.csv</span>; the four point photos are in the photo folder.')}</p>
+    <div class="codezeile mono">${j.zeile}</div>
+    <ol>
+      <li>${T('LCC Studio öffnen:','Open LCC Studio:')} <b>Generate Model → Single Model</b>.</li>
+      <li>${T('Als Rohdaten die Arbeitskopie wählen:','Select the working copy as raw data:')} <span class="mono">${S.scan}</span></li>
+      <li>${T(`Beim Punkt <b>${j.label}</b> den HD-Ordner auswählen`,`At point <b>${j.label}</b>, select the HD folder`)}${j.hd_ordner?`: <span class="mono">${j.hd_ordner}</span>`:''}.</li>
+      <li>${T('Vor dem Rechnen auf C: genug Platz lassen (im Drohnentest 88 GB).','Leave enough space on C: before processing (88 GB in the drone test).')}</li>
+    </ol>
+    <div style="margin-top:20px"><button class="btn weiss klein" onclick="weiterer()">${T('Weiteren Punkt setzen','Add another point')}</button></div></div>`;
+}
+function weiterer(){
+  S.ergebnis=null; S.idx=null; S.fotos=null; S.fotoErg=null;
+  $('ergebnis').innerHTML=''; $('fotoGrid').innerHTML=''; $('fotoHinweis').innerHTML=''; $('fotoKurz').innerHTML=''; $('fotoDetails').style.display='';
+  ['wZeit','wPos','wHoehe','wTempo','wZeile'].forEach(id=>$(id).textContent='–');
+  stufe(2,'aktiv','waehlen'); stufe(3,'zu','gesperrt'); if(S.hd) stufe(4,'ok','geprueft'); stufe(5,'zu','gesperrt');
+  zeichnen(); pruefeBereit(); gehe(2);
+}
+
+/* ---------- Start */
+stufe(1,'aktiv','offen'); [2,3,4,5].forEach(n=>stufe(n,'zu','gesperrt'));
+sprache(LANG);
+wiederherstellen();
+</script>
+</body>
+</html>

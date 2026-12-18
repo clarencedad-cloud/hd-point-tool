@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# never commit scan data, videos or generated images
+*.insv
+*.mp4
+*.ply
+*.lcc
